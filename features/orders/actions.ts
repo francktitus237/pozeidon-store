@@ -205,7 +205,7 @@ async function createOrderInner(input: unknown) {
     await db
       .update(products)
       .set({
-        stock: sql`max(0, ${products.stock} - ${item.quantity})`,
+        stock: sql`case when ${products.stock} - ${item.quantity} < 0 then 0 else ${products.stock} - ${item.quantity} end`,
       })
       .where(eq(products.id, item.productId));
     const [after] = await db
@@ -392,7 +392,9 @@ export async function updateOrderStatus(id: string, status: OrderStatus) {
         const delta = cancelling ? item.quantity : -item.quantity;
         const [after] = await db
           .update(products)
-          .set({ stock: sql`max(0, ${products.stock} + ${delta})` })
+          .set({
+            stock: sql`case when ${products.stock} + ${delta} < 0 then 0 else ${products.stock} + ${delta} end`,
+          })
           .where(eq(products.id, item.productId))
           .returning({ stock: products.stock, status: products.status });
         if (after) {
