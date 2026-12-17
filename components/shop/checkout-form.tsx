@@ -318,18 +318,29 @@ export function CheckoutForm({
             </div>
           ) : (
             <>
-              {payments.momoEnabled && payments.momoNumber && (
-                <p className="mt-3 text-xs text-muted-foreground">
-                  MTN MoMo : {payments.momoNumber} —{" "}
-                  {payments.momoInstructions}
+              {(payment === "mtn_momo" || payment === "orange_money") && (
+                <p className="mt-3 rounded-lg border border-stock-order/40 bg-stock-order/10 p-2.5 text-xs font-medium text-stock-order">
+                  ⚠ Paiement en ligne indisponible pour le moment — validez
+                  votre commande et notre équipe vous contactera pour le
+                  règlement.
                 </p>
               )}
-              {payments.orangeEnabled && payments.orangeNumber && (
-                <p className="mt-1.5 text-xs text-muted-foreground">
-                  Orange Money : {payments.orangeNumber} —{" "}
-                  {payments.orangeInstructions}
-                </p>
-              )}
+              {payments.momoEnabled &&
+                payments.momoNumber &&
+                payment === "mtn_momo" && (
+                  <p className="mt-2 text-xs text-muted-foreground">
+                    MTN MoMo : {payments.momoNumber} —{" "}
+                    {payments.momoInstructions}
+                  </p>
+                )}
+              {payments.orangeEnabled &&
+                payments.orangeNumber &&
+                payment === "orange_money" && (
+                  <p className="mt-2 text-xs text-muted-foreground">
+                    Orange Money : {payments.orangeNumber} —{" "}
+                    {payments.orangeInstructions}
+                  </p>
+                )}
             </>
           )}
         </section>
