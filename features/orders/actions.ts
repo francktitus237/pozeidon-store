@@ -9,6 +9,7 @@ import { randomUUID } from "crypto";
 import { z } from "zod";
 import { getTariffs } from "@/lib/settings";
 import { sendOrderPush, sendStockAlertPush } from "@/lib/push";
+import { fapshiConfigured, initiatePayment } from "@/lib/fapshi";
 import {
   sendOrderConfirmationEmail,
   sendOrderStatusEmail,
@@ -224,10 +225,48 @@ export async function createOrder(input: unknown) {
     itemCount: items.reduce((s, i) => s + i.quantity, 0),
   });
 
+  // Paiement en ligne (Fapshi) : si le client a choisi Momo/Orange et que
+  // la passerelle est configurée, on pousse la demande USSD sur son
+  // téléphone. La commande existe déjà ; paymentStatus suit la transaction.
+  let paymentInitiated = false;
+  if (
+    data.paymentMethod === "mtn_momo" ||
+    data.paymentMethod === "orange_money"
+  ) {
+    const [order] = await db
+      .select({ id: orders.id })
+      .from(orders)
+      .where(eq(orders.number, orderNumber));
+    if (order && (await fapshiConfigured())) {
+      const medium =
+        data.paymentMethod === "mtn_momo" ? "mobile money" : "orange money";
+      const pay = await initiatePayment({
+        amount: total,
+        phone: data.phone,
+        email: data.email || null,
+        name: data.customerName.trim(),
+        medium,
+        orderNumber,
+      });
+      if (pay.transId) {
+        await db
+          .update(orders)
+          .set({ paymentTransId: pay.transId, paymentStatus: "pending" })
+          .where(eq(orders.id, order.id));
+        paymentInitiated = true;
+      } else {
+        await db
+          .update(orders)
+          .set({ paymentStatus: "init_failed" })
+          .where(eq(orders.id, order.id));
+      }
+    }
+  }
+
   revalidateTag("products", "max");
   revalidatePath("/gestion/commandes");
   revalidatePath("/gestion/statistiques");
-  return { ok: true, number: orderNumber };
+  return { ok: true, number: orderNumber, paymentInitiated };
 }
 
 /** Vérifie un code promo sans le consommer (affichage au checkout). */

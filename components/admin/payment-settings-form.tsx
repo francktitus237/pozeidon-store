@@ -12,6 +12,7 @@ export function PaymentSettingsForm({ config }: { config: PaymentConfig }) {
   const [momoEnabled, setMomoEnabled] = useState(config.momoEnabled);
   const [orangeEnabled, setOrangeEnabled] = useState(config.orangeEnabled);
   const [codEnabled, setCodEnabled] = useState(config.codEnabled);
+  const [fapshiEnabled, setFapshiEnabled] = useState(config.fapshiEnabled);
 
   function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -25,6 +26,9 @@ export function PaymentSettingsForm({ config }: { config: PaymentConfig }) {
         orangeNumber: String(d.get("orangeNumber") ?? "").replace(/\D/g, ""),
         orangeInstructions: String(d.get("orangeInstructions") ?? ""),
         codEnabled,
+        fapshiEnabled,
+        fapshiApiUser: String(d.get("fapshiApiUser") ?? "").trim(),
+        fapshiApiKey: String(d.get("fapshiApiKey") ?? "").trim(),
       });
       setSaved(true);
       setTimeout(() => setSaved(false), 3000);
@@ -116,6 +120,48 @@ export function PaymentSettingsForm({ config }: { config: PaymentConfig }) {
           {toggle(codEnabled, setCodEnabled)}
           Paiement à la livraison
         </label>
+      </div>
+
+      {/* Fapshi — paiement en ligne Momo + Orange via USSD */}
+      <div className="rounded-lg border border-sky-200 bg-sky-50/50 p-4">
+        <label className="flex items-center gap-2.5 text-sm font-semibold">
+          {toggle(fapshiEnabled, setFapshiEnabled)}
+          Paiement en ligne (Fapshi — Momo + Orange)
+        </label>
+        {fapshiEnabled && (
+          <div className="mt-3 space-y-3">
+            <p className="text-xs text-muted-foreground">
+              Le client reçoit une demande de paiement sur son téléphone au
+              moment de la commande et confirme par PIN. Compte marchand :
+              fapshi.com → Tableau de bord → clés API.
+            </p>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div className="flex flex-col gap-1.5">
+                <label htmlFor="fapshi-user" className="text-sm font-medium">
+                  API User
+                </label>
+                <Input
+                  id="fapshi-user"
+                  name="fapshiApiUser"
+                  defaultValue={config.fapshiApiUser}
+                  placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx"
+                />
+              </div>
+              <div className="flex flex-col gap-1.5">
+                <label htmlFor="fapshi-key" className="text-sm font-medium">
+                  API Key
+                </label>
+                <Input
+                  id="fapshi-key"
+                  name="fapshiApiKey"
+                  type="password"
+                  defaultValue={config.fapshiApiKey}
+                  placeholder="FAK_XXXXXXXXXXXXXXXXXXXXXXXX"
+                />
+              </div>
+            </div>
+          </div>
+        )}
       </div>
 
       <div className="flex items-center gap-3">

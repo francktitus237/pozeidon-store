@@ -126,6 +126,8 @@ addColumn("orders", "discount", "INTEGER NOT NULL DEFAULT 0");
 addColumn("products", "video_url", "TEXT");
 addColumn("installation_requests", "kit_type", "TEXT");
 addColumn("installation_requests", "preferred_date", "TEXT");
+addColumn("orders", "payment_trans_id", "TEXT");
+addColumn("orders", "payment_status", "TEXT");
 
 // Migration : scinder l'ancienne catégorie "ordinateurs" en neufs / occasion
 sqlite.exec(`

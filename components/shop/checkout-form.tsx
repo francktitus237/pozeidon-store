@@ -108,7 +108,11 @@ export function CheckoutForm({
         return;
       }
       clearCart();
-      router.push(`/commande/confirmation?numero=${result.number}`);
+      const payParam =
+        "paymentInitiated" in result && result.paymentInitiated
+          ? "&paye=en-ligne"
+          : "";
+      router.push(`/commande/confirmation?numero=${result.number}${payParam}`);
     } catch {
       setError(
         "Une erreur est survenue lors de l'enregistrement. Réessayez ou contactez-nous sur WhatsApp."
@@ -246,16 +250,28 @@ export function CheckoutForm({
               </label>
             ))}
           </div>
-          {payments.momoEnabled && payments.momoNumber && (
-            <p className="mt-3 text-xs text-muted-foreground">
-              MTN MoMo : {payments.momoNumber} — {payments.momoInstructions}
+          {payments.fapshiEnabled &&
+          (payment === "mtn_momo" || payment === "orange_money") ? (
+            <p className="mt-3 rounded-lg bg-sky-50 p-2.5 text-xs text-navy-900">
+              📱 Paiement en ligne : après la commande, vous recevrez une
+              demande sur le numéro indiqué — confirmez avec votre PIN{" "}
+              {payment === "mtn_momo" ? "MTN MoMo" : "Orange Money"}.
             </p>
-          )}
-          {payments.orangeEnabled && payments.orangeNumber && (
-            <p className="mt-1.5 text-xs text-muted-foreground">
-              Orange Money : {payments.orangeNumber} —{" "}
-              {payments.orangeInstructions}
-            </p>
+          ) : (
+            <>
+              {payments.momoEnabled && payments.momoNumber && (
+                <p className="mt-3 text-xs text-muted-foreground">
+                  MTN MoMo : {payments.momoNumber} —{" "}
+                  {payments.momoInstructions}
+                </p>
+              )}
+              {payments.orangeEnabled && payments.orangeNumber && (
+                <p className="mt-1.5 text-xs text-muted-foreground">
+                  Orange Money : {payments.orangeNumber} —{" "}
+                  {payments.orangeInstructions}
+                </p>
+              )}
+            </>
           )}
         </section>
       </div>

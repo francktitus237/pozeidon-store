@@ -168,6 +168,25 @@ export default async function OrderDetailPage({
           <p className="font-semibold text-navy-900">
             {PAYMENT_LABELS[order.paymentMethod] ?? order.paymentMethod}
           </p>
+          {order.paymentStatus && (
+            <p
+              className={`mt-1.5 inline-block rounded-full px-2.5 py-0.5 text-xs font-semibold ${
+                order.paymentStatus === "paid"
+                  ? "bg-stock-in/15 text-stock-in"
+                  : order.paymentStatus === "pending"
+                    ? "bg-stock-order/15 text-stock-order"
+                    : "bg-stock-out/10 text-stock-out"
+              }`}
+            >
+              {order.paymentStatus === "paid"
+                ? "✓ Payé en ligne"
+                : order.paymentStatus === "pending"
+                  ? "Paiement en attente"
+                  : order.paymentStatus === "init_failed"
+                    ? "Paiement non initié"
+                    : "Paiement échoué/expiré"}
+            </p>
+          )}
           {order.promoCode && (
             <p className="mt-2 flex items-center gap-2 text-sm">
               <Tag className="h-3.5 w-3.5 text-cta-500" />

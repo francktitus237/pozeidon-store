@@ -142,6 +142,8 @@ export async function initPostgres() {
       )`;
     // Colonnes ajoutées après la première version (bases existantes)
     await sql`ALTER TABLE orders ADD COLUMN IF NOT EXISTS discount INTEGER NOT NULL DEFAULT 0`;
+    await sql`ALTER TABLE orders ADD COLUMN IF NOT EXISTS payment_trans_id TEXT`;
+    await sql`ALTER TABLE orders ADD COLUMN IF NOT EXISTS payment_status TEXT`;
     await sql`ALTER TABLE products ADD COLUMN IF NOT EXISTS video_url TEXT`;
     await sql`ALTER TABLE installation_requests ADD COLUMN IF NOT EXISTS kit_type TEXT`;
     await sql`ALTER TABLE installation_requests ADD COLUMN IF NOT EXISTS preferred_date TEXT`;

@@ -102,6 +102,8 @@ export const orders = sqliteTable("orders", {
   promoCode: text("promo_code"),
   discount: integer("discount").notNull().default(0),
   status: text("status").notNull().default("pending"),
+  paymentTransId: text("payment_trans_id"),
+  paymentStatus: text("payment_status"),
   createdAt: integer("created_at", { mode: "timestamp" })
     .notNull()
     .$defaultFn(() => new Date()),

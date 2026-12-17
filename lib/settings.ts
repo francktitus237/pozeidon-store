@@ -316,6 +316,11 @@ export interface PaymentConfig {
   orangeNumber: string;
   orangeInstructions: string;
   codEnabled: boolean;
+  // Paiement en ligne via Fapshi : le client confirme par USSD/PIN sur son
+  // téléphone au moment de la commande (Momo + Orange, une seule intégration).
+  fapshiEnabled: boolean;
+  fapshiApiUser: string;
+  fapshiApiKey: string;
 }
 
 const DEFAULT_PAYMENTS: PaymentConfig = {
@@ -328,6 +333,9 @@ const DEFAULT_PAYMENTS: PaymentConfig = {
   orangeInstructions:
     "Notre équipe vous envoie le numéro marchand Orange après validation.",
   codEnabled: true,
+  fapshiEnabled: false,
+  fapshiApiUser: "",
+  fapshiApiKey: "",
 };
 
 export async function getPaymentConfig(): Promise<PaymentConfig> {

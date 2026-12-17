@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { CheckCircle2, MessageCircle, Search } from "lucide-react";
 import { getContact } from "@/lib/settings";
+import { PaymentStatus } from "@/components/shop/payment-status";
 
 export const metadata: Metadata = {
   title: "Commande confirmée",
@@ -10,9 +11,9 @@ export const metadata: Metadata = {
 export default async function ConfirmationPage({
   searchParams,
 }: {
-  searchParams: Promise<{ numero?: string }>;
+  searchParams: Promise<{ numero?: string; paye?: string }>;
 }) {
-  const { numero } = await searchParams;
+  const { numero, paye } = await searchParams;
   const contact = await getContact();
 
   const waMessage = encodeURIComponent(
@@ -43,6 +44,10 @@ export default async function ConfirmationPage({
               Notez ce numéro — il vous servira à suivre votre commande.
             </p>
           </div>
+        )}
+
+        {numero && paye === "en-ligne" && (
+          <PaymentStatus orderNumber={numero} />
         )}
 
         <div className="mt-8 flex flex-col gap-3">

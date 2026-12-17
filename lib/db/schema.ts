@@ -105,6 +105,10 @@ export const orders = pgTable("orders", {
   promoCode: text("promo_code"),
   discount: integer("discount").notNull().default(0),
   status: text("status").notNull().default("pending"),
+  // Paiement en ligne (Fapshi) : référence de transaction + statut
+  // unpaid → paid / failed / expired, mis à jour par le polling statut.
+  paymentTransId: text("payment_trans_id"),
+  paymentStatus: text("payment_status"),
   createdAt: timestamp("created_at")
     .notNull()
     .defaultNow(),
