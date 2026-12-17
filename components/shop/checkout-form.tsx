@@ -139,9 +139,16 @@ export function CheckoutForm({
           ? "&paye=en-ligne"
           : "";
       router.push(`/commande/confirmation?numero=${result.number}${payParam}`);
-    } catch {
+    } catch (err) {
+      console.error("[checkout] createOrder call failed", err);
+      // Page chargée avant un redéploiement/redémarrage : Next ne retrouve
+      // plus l'action serveur → le rechargement suffit à tout réparer.
+      const stale =
+        err instanceof Error && /server action/i.test(err.message);
       setError(
-        "Une erreur est survenue lors de l'enregistrement. Réessayez ou contactez-nous sur WhatsApp."
+        stale
+          ? "La page n'est plus à jour — rechargez-la (F5) puis recommencez."
+          : "Une erreur est survenue lors de l'enregistrement. Réessayez ou contactez-nous sur WhatsApp."
       );
     } finally {
       setLoading(false);
