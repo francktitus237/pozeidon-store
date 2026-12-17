@@ -37,6 +37,8 @@ const createOrderSchema = z.object({
     .min(1, "Panier vide")
     .max(50),
   paymentMethod: z.enum(["mtn_momo", "orange_money", "cash_on_delivery"]),
+  // Numéro qui paiera (peut différer du téléphone de contact).
+  paymentPhone: z.string().optional(),
   promoCode: z.string().optional(),
   // Champ honeypot invisible — rempli uniquement par les bots.
   website: z.string().optional(),
@@ -268,7 +270,7 @@ async function createOrderInner(input: unknown) {
         data.paymentMethod === "mtn_momo" ? "mobile money" : "orange money";
       const pay = await initiatePayment({
         amount: total,
-        phone: data.phone,
+        phone: data.paymentPhone?.trim() || data.phone,
         email: data.email || null,
         name: data.customerName.trim(),
         medium,

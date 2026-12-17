@@ -124,6 +124,7 @@ export function CheckoutForm({
         landmark: String(fd.get("landmark") ?? ""),
         items,
         paymentMethod: payment,
+        paymentPhone: String(fd.get("paymentPhone") ?? ""),
         promoCode: promo?.code,
         website: String(fd.get("website") ?? ""),
       });
@@ -298,11 +299,23 @@ export function CheckoutForm({
           </div>
           {payments.fapshiEnabled &&
           (payment === "mtn_momo" || payment === "orange_money") ? (
-            <p className="mt-3 rounded-lg bg-sky-50 p-2.5 text-xs text-navy-900">
-              📱 Paiement en ligne : après la commande, vous recevrez une
-              demande sur le numéro indiqué — confirmez avec votre PIN{" "}
-              {payment === "mtn_momo" ? "MTN MoMo" : "Orange Money"}.
-            </p>
+            <div className="mt-3 space-y-2 rounded-lg bg-sky-50 p-3">
+              <label className="block text-xs font-medium text-navy-900">
+                Numéro qui paiera *
+              </label>
+              <input
+                name="paymentPhone"
+                required
+                inputMode="tel"
+                placeholder="6XXXXXXXX — reçoit la demande de paiement"
+                className={inputCls}
+              />
+              <p className="text-xs text-muted-foreground">
+                📱 Après la commande, une demande de paiement arrive sur ce
+                numéro — confirmez avec votre PIN{" "}
+                {payment === "mtn_momo" ? "MTN MoMo" : "Orange Money"}.
+              </p>
+            </div>
           ) : (
             <>
               {payments.momoEnabled && payments.momoNumber && (
