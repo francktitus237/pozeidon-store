@@ -17,7 +17,7 @@ export default async function CheckoutPage() {
       <h1 className="mb-8 text-2xl font-bold text-navy-900">
         Finaliser ma commande
       </h1>
-      <CheckoutForm payments={payments} cities={tariffs.deliveryCities} />
+      <CheckoutForm payments={payments} tariffs={tariffs} />
     </main>
   );
 }

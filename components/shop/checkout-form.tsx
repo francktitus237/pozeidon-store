@@ -8,11 +8,13 @@ import { useCart } from "@/hooks/use-cart";
 import { checkPromo, createOrder } from "@/features/orders/actions";
 import { PAYMENT_METHODS, formatPrice } from "@/lib/constants";
 import type { PaymentMethod } from "@/types";
-import type { PaymentConfig } from "@/lib/settings";
+import type { PaymentConfig, TariffsConfig } from "@/lib/settings";
 import { Tag } from "lucide-react";
 
 const inputCls =
   "w-full rounded-md border bg-background px-3 py-2 text-sm outline-none focus:border-sky-500";
+
+const OTHER_CITY = "__other__";
 
 const METHOD_ENABLED: Record<PaymentMethod, keyof PaymentConfig> = {
   mtn_momo: "momoEnabled",
@@ -22,14 +24,16 @@ const METHOD_ENABLED: Record<PaymentMethod, keyof PaymentConfig> = {
 
 export function CheckoutForm({
   payments,
-  cities,
+  tariffs,
 }: {
   payments: PaymentConfig;
-  cities: Record<string, number>;
+  tariffs: TariffsConfig;
 }) {
   const router = useRouter();
   const { items, total, clearCart } = useCart();
+  const cities = tariffs.deliveryCities;
   const [city, setCity] = useState(Object.keys(cities)[0] ?? "Douala");
+  const [otherCity, setOtherCity] = useState("");
   const [payment, setPayment] = useState<PaymentMethod>("cash_on_delivery");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -42,13 +46,34 @@ export function CheckoutForm({
   const [promoError, setPromoError] = useState("");
   const [promoLoading, setPromoLoading] = useState(false);
 
+  // Ville effective : valeur du select, ou le texte libre « autre ville ».
+  const isOtherCity = city === OTHER_CITY;
+  const effectiveCity = isOtherCity ? otherCity.trim() : city;
+  const isLocal = tariffs.codCities.includes(effectiveCity);
+
+  // COD réservé aux villes locales : hors de là, le client paie en ligne
+  // avant l'expédition — sinon on envoie un colis sans garantie.
   const enabledMethods = PAYMENT_METHODS.filter(
-    (m) => payments[METHOD_ENABLED[m.id]]
+    (m) =>
+      payments[METHOD_ENABLED[m.id]] &&
+      (m.id !== "cash_on_delivery" || isLocal)
   );
 
   const deliveryFee = cities[city] ?? 0;
   const discount = promo ? Math.round((total * promo.percent) / 100) : 0;
   const grandTotal = total - discount + deliveryFee;
+
+  function onCityChange(value: string) {
+    setCity(value);
+    // Ville sans COD → bascule automatiquement sur un paiement en ligne.
+    const next = value === OTHER_CITY ? "" : value;
+    if (
+      payment === "cash_on_delivery" &&
+      !tariffs.codCities.includes(next)
+    ) {
+      setPayment("mtn_momo");
+    }
+  }
 
   async function applyPromo() {
     setPromoError("");
@@ -94,7 +119,7 @@ export function CheckoutForm({
         phone: String(fd.get("phone") ?? ""),
         whatsapp: String(fd.get("whatsapp") ?? ""),
         email: String(fd.get("email") ?? ""),
-        city,
+        city: effectiveCity,
         district: String(fd.get("district") ?? ""),
         landmark: String(fd.get("landmark") ?? ""),
         items,
@@ -187,7 +212,7 @@ export function CheckoutForm({
               <label className="mb-1 block text-sm font-medium">Ville *</label>
               <select
                 value={city}
-                onChange={(e) => setCity(e.target.value)}
+                onChange={(e) => onCityChange(e.target.value)}
                 className={inputCls}
               >
                 {Object.keys(cities).map((c) => (
@@ -198,7 +223,28 @@ export function CheckoutForm({
                       : ` (+${formatPrice(cities[c])})`}
                   </option>
                 ))}
+                {tariffs.otherCityEnabled && (
+                  <option value={OTHER_CITY}>
+                    Autre ville (expédition)
+                  </option>
+                )}
               </select>
+              <p className="mt-1 text-xs text-muted-foreground">
+                {isOtherCity || !isLocal
+                  ? `Délai estimé : ${tariffs.otherDelay} — frais ${
+                      isOtherCity ? "confirmés par WhatsApp" : "d'expédition"
+                    }`
+                  : `Délai estimé : ${tariffs.localDelay}`}
+              </p>
+              {isOtherCity && (
+                <input
+                  value={otherCity}
+                  onChange={(e) => setOtherCity(e.target.value)}
+                  required
+                  placeholder="Votre ville (ex : Sangmélima, Foumban…)"
+                  className={`${inputCls} mt-2`}
+                />
+              )}
             </div>
             <div>
               <label className="mb-1 block text-sm font-medium">

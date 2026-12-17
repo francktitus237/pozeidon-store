@@ -103,15 +103,27 @@ export async function createOrder(input: unknown) {
   }
 
   const subtotal = items.reduce((s, i) => s + i.price * i.quantity, 0);
-  const { deliveryCities } = await getTariffs();
-  // Ville inconnue quand des tarifs sont configurés → rejet (sinon port offert).
-  if (
-    Object.keys(deliveryCities).length > 0 &&
-    !(data.city in deliveryCities)
-  ) {
+  const tariffs = await getTariffs();
+  const { deliveryCities } = tariffs;
+  const knownCity = data.city in deliveryCities;
+  // Ville hors liste : acceptée seulement si l'option « autre ville » est
+  // ouverte → expédition, frais confirmés après coup par WhatsApp.
+  if (!knownCity && !tariffs.otherCityEnabled) {
     return { error: "Ville de livraison invalide." };
   }
-  const deliveryFee = deliveryCities[data.city] ?? 0;
+  const deliveryFee = knownCity ? deliveryCities[data.city] : 0;
+
+  // COD réservé aux villes locales (codCities) : pas d'expédition de colis
+  // sans paiement — règle anti-perte pour les ventes hors ville.
+  if (
+    data.paymentMethod === "cash_on_delivery" &&
+    !tariffs.codCities.includes(data.city)
+  ) {
+    return {
+      error:
+        "Le paiement à la livraison n'est pas disponible dans cette ville. Choisissez le paiement en ligne (MTN MoMo / Orange Money).",
+    };
+  }
 
   // Code promo : validé côté serveur, remise appliquée sur le sous-total
   let discount = 0;

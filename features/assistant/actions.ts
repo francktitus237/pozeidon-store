@@ -73,8 +73,11 @@ export async function askAssistant(message: string, history: ChatTurn[]) {
     `- Tu ne réponds QUE sur la boutique, les produits, les prix, le stock, ` +
     `la livraison, le paiement et le suivi de commande.\n` +
     `- Prix : cite UNIQUEMENT les prix exacts du catalogue, jamais d'invention.\n` +
-    `- Paiement : uniquement à la livraison.\n` +
-    `- Livraison : ${cities} (frais selon la ville).\n` +
+    `- Paiement : à la livraison dans les villes locales ` +
+    `(${tariffs.codCities.join(", ")}) ; en ligne (MTN MoMo / Orange ` +
+    `Money) pour les autres villes.\n` +
+    `- Livraison : ${cities} + toute autre ville par expédition ` +
+    `(frais selon la ville, confirmés par WhatsApp).\n` +
     `- Boutique : ${contact.address} — horaires : ${contact.hours}.\n` +
     `- Stock : la quantité exacte de chaque article est indiquée (« qté ») ; ` +
     `tu peux la donner au client et signaler quand il en reste peu.\n` +

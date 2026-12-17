@@ -361,6 +361,15 @@ export interface InstallationOption {
 export interface TariffsConfig {
   deliveryCities: Record<string, number>;
   installation: InstallationOption[];
+  // Villes où le paiement à la livraison est possible (là où on livre
+  // soi-même). Ailleurs : paiement en ligne requis — on n'expédie jamais
+  // un colis à un inconnu sans garantie.
+  codCities: string[];
+  // Accepter une ville hors liste : frais confirmés par WhatsApp.
+  otherCityEnabled: boolean;
+  // Délais affichés au client (local vs expédition hors ville).
+  localDelay: string;
+  otherDelay: string;
 }
 
 const DEFAULT_TARIFFS: TariffsConfig = {
@@ -368,6 +377,16 @@ const DEFAULT_TARIFFS: TariffsConfig = {
     Douala: 0,
     "Yaoundé": 0,
     Kribi: 3000,
+    Bafoussam: 3000,
+    "Buéa": 3000,
+    "Limbé": 3500,
+    Dschang: 4000,
+    Ebolowa: 4000,
+    Bamenda: 5000,
+    Bertoua: 5000,
+    Ngaoundéré: 6000,
+    Garoua: 7000,
+    Maroua: 8000,
   },
   installation: [
     { key: "toiture_simple", label: "Toiture simple", price: 65000 },
@@ -375,6 +394,10 @@ const DEFAULT_TARIFFS: TariffsConfig = {
     { key: "pose_sur_mat", label: "Pose sur mât", price: 120000 },
     { key: "site_professionnel", label: "Site professionnel", price: null },
   ],
+  codCities: ["Douala", "Yaoundé"],
+  otherCityEnabled: true,
+  localDelay: "24 – 48 h",
+  otherDelay: "3 – 5 jours ouvrables (expédition)",
 };
 
 export async function getTariffs(): Promise<TariffsConfig> {
@@ -390,6 +413,13 @@ export async function getTariffs(): Promise<TariffsConfig> {
       installation: Array.isArray(parsed.installation) && parsed.installation.length
         ? parsed.installation
         : DEFAULT_TARIFFS.installation,
+      codCities: Array.isArray(parsed.codCities)
+        ? parsed.codCities
+        : DEFAULT_TARIFFS.codCities,
+      otherCityEnabled:
+        parsed.otherCityEnabled ?? DEFAULT_TARIFFS.otherCityEnabled,
+      localDelay: parsed.localDelay ?? DEFAULT_TARIFFS.localDelay,
+      otherDelay: parsed.otherDelay ?? DEFAULT_TARIFFS.otherDelay,
     };
   } catch {
     return DEFAULT_TARIFFS;

@@ -9,13 +9,17 @@ const inputCls =
   "w-full rounded-md border bg-background px-3 py-2 text-sm outline-none focus:border-sky-500";
 
 export function TariffsSettingsForm({ config }: { config: TariffsConfig }) {
-  const [cities, setCities] = useState<{ name: string; fee: number }[]>(
+  const [cities, setCities] = useState<{ name: string; fee: number; cod: boolean }[]>(
     Object.entries(config.deliveryCities).map(([name, fee]) => ({
       name,
       fee,
+      cod: config.codCities.includes(name),
     }))
   );
   const [installation, setInstallation] = useState(config.installation);
+  const [otherCityEnabled, setOtherCityEnabled] = useState(config.otherCityEnabled);
+  const [localDelay, setLocalDelay] = useState(config.localDelay);
+  const [otherDelay, setOtherDelay] = useState(config.otherDelay);
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
 
@@ -29,6 +33,10 @@ export function TariffsSettingsForm({ config }: { config: TariffsConfig }) {
             .filter((c) => c.name.trim())
             .map((c) => [c.name.trim(), Math.max(0, Math.round(c.fee || 0))])
         ),
+        codCities: cities.filter((c) => c.cod && c.name.trim()).map((c) => c.name.trim()),
+        otherCityEnabled,
+        localDelay: localDelay.trim(),
+        otherDelay: otherDelay.trim(),
         installation: installation
           .filter((o) => o.label.trim())
           .map((o) => ({
@@ -58,6 +66,7 @@ export function TariffsSettingsForm({ config }: { config: TariffsConfig }) {
                 className={`${inputCls} flex-1`}
                 placeholder="Ville (ex : Douala)"
                 value={c.name}
+                title="Ville"
                 onChange={(e) =>
                   setCities((l) =>
                     l.map((x, j) => (j === i ? { ...x, name: e.target.value } : x))
@@ -78,6 +87,24 @@ export function TariffsSettingsForm({ config }: { config: TariffsConfig }) {
                   )
                 }
               />
+              <label
+                className="flex shrink-0 items-center gap-1.5 text-xs text-muted-foreground"
+                title="Paiement à la livraison possible dans cette ville"
+              >
+                <input
+                  type="checkbox"
+                  checked={c.cod}
+                  onChange={(e) =>
+                    setCities((l) =>
+                      l.map((x, j) =>
+                        j === i ? { ...x, cod: e.target.checked } : x
+                      )
+                    )
+                  }
+                  className="h-4 w-4 accent-navy-900"
+                />
+                COD
+              </label>
               <button
                 type="button"
                 aria-label="Supprimer"
@@ -92,14 +119,55 @@ export function TariffsSettingsForm({ config }: { config: TariffsConfig }) {
         <button
           type="button"
           className="mt-2 flex items-center gap-1.5 rounded-md border px-3 py-1.5 text-sm text-sky-700 hover:bg-sky-50"
-          onClick={() => setCities((l) => [...l, { name: "", fee: 0 }])}
+          onClick={() =>
+            setCities((l) => [...l, { name: "", fee: 0, cod: false }])
+          }
         >
           <Plus className="h-4 w-4" /> Ajouter une ville
         </button>
         <p className="mt-1.5 text-xs text-muted-foreground">
-          Frais en FCFA — 0 = livraison gratuite. Une ville non listée se
-          verra proposée au checkout avec un montant nul.
+          Frais en FCFA — 0 = livraison gratuite. « COD » = paiement à la
+          livraison possible (uniquement là où vous livrez vous-même ; les
+          autres villes paient en ligne avant l&apos;expédition).
         </p>
+
+        {/* Autre ville + délais */}
+        <div className="mt-4 space-y-3 rounded-lg border bg-sky-50/50 p-4">
+          <label className="flex items-center gap-2.5 text-sm font-medium">
+            <input
+              type="checkbox"
+              checked={otherCityEnabled}
+              onChange={(e) => setOtherCityEnabled(e.target.checked)}
+              className="h-4 w-4 accent-navy-900"
+            />
+            Accepter les commandes d&apos;une autre ville (expédition — frais
+            confirmés par WhatsApp)
+          </label>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div className="flex flex-col gap-1.5">
+              <label className="text-xs font-medium">
+                Délai affiché — villes locales
+              </label>
+              <input
+                className={inputCls}
+                value={localDelay}
+                onChange={(e) => setLocalDelay(e.target.value)}
+                placeholder="24 – 48 h"
+              />
+            </div>
+            <div className="flex flex-col gap-1.5">
+              <label className="text-xs font-medium">
+                Délai affiché — expédition hors ville
+              </label>
+              <input
+                className={inputCls}
+                value={otherDelay}
+                onChange={(e) => setOtherDelay(e.target.value)}
+                placeholder="3 – 5 jours ouvrables"
+              />
+            </div>
+          </div>
+        </div>
       </div>
 
       {/* Forfaits d’installation */}
