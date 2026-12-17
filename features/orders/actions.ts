@@ -54,6 +54,20 @@ function generateOrderNumber(): string {
 }
 
 export async function createOrder(input: unknown) {
+  try {
+    return await createOrderInner(input);
+  } catch (err) {
+    // Journalise la vraie erreur côté serveur (visible dans la console
+    // next dev / les logs Dokploy) au lieu de l'avaler en silence.
+    console.error("[orders] createOrder failed", err);
+    return {
+      error:
+        "Enregistrement impossible pour le moment — réessayez ou contactez-nous sur WhatsApp.",
+    };
+  }
+}
+
+async function createOrderInner(input: unknown) {
   const parsed = createOrderSchema.safeParse(input);
   if (!parsed.success) {
     return { error: "Données invalides, vérifiez le formulaire." };
