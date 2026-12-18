@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
 import { getBaseUrl } from "@/lib/site";
-import { getCategories, getProducts } from "@/features/products/queries";
+import { getProducts, getVisibleCategories } from "@/features/products/queries";
 
 export const dynamic = "force-dynamic";
 
@@ -28,7 +28,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   let dynamicRoutes: MetadataRoute.Sitemap = [];
   try {
     const [categories, products] = await Promise.all([
-      getCategories(),
+      getVisibleCategories(),
       getProducts(),
     ]);
     dynamicRoutes = [

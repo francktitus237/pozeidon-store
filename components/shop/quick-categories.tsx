@@ -26,10 +26,20 @@ const SHORTCUTS = [
   { slug: "promotions", label: "Promos", icon: Tag, promo: true },
 ];
 
-export function QuickCategories() {
+interface QuickCategoriesProps {
+  // Slugs des catégories qui contiennent des produits.
+  // Les raccourcis vers une catégorie vide sont masqués.
+  available?: string[];
+}
+
+export function QuickCategories({ available }: QuickCategoriesProps) {
+  const shortcuts = available
+    ? SHORTCUTS.filter((s) => s.href || available.includes(s.slug))
+    : SHORTCUTS;
+
   return (
     <div className="flex gap-4 overflow-x-auto px-1 py-2 md:justify-center">
-      {SHORTCUTS.map((s) => (
+      {shortcuts.map((s) => (
         <Link
           key={s.slug}
           href={s.href ?? `/boutique/${s.slug}`}

@@ -20,6 +20,7 @@ const SLIDES = [
     cta: "Voir les ordinateurs",
     href: "/boutique/ordinateurs-neufs",
     image: "/images/hero-ordinateurs.jpg",
+    cat: "ordinateurs-neufs",
   },
   {
     title: "Maintenance & installation",
@@ -34,6 +35,7 @@ const SLIDES = [
     cta: "Voir les accessoires",
     href: "/boutique/accessoires-starlink",
     image: "/images/antenne-starlink.jpg",
+    cat: "accessoires-starlink",
   },
   {
     title: "Accessoires informatiques",
@@ -41,10 +43,20 @@ const SLIDES = [
     cta: "Voir le catalogue",
     href: "/boutique/accessoires-informatique",
     image: "/images/hero-accessoires.jpg",
+    cat: "accessoires-informatique",
   },
 ];
 
-export function HeroBanner() {
+interface HeroBannerProps {
+  // Slugs des catégories qui contiennent des produits.
+  // Les slides liées à une catégorie vide sont masquées.
+  available?: string[];
+}
+
+export function HeroBanner({ available }: HeroBannerProps) {
+  const slides = available
+    ? SLIDES.filter((s) => !s.cat || available.includes(s.cat))
+    : SLIDES;
   return (
     <Carousel
       opts={{ loop: true }}
@@ -52,7 +64,7 @@ export function HeroBanner() {
       className="w-full"
     >
       <CarouselContent>
-        {SLIDES.map((s, i) => (
+        {slides.map((s, i) => (
           <CarouselItem key={i}>
             <div className="relative flex min-h-56 flex-col items-start justify-center gap-3 overflow-hidden rounded-lg px-6 py-10 text-white md:min-h-72 md:px-12">
               <SkeletonImage

@@ -30,6 +30,17 @@ export default async function Home() {
       getPopularIds(8),
     ]);
 
+  // Catégories qui contiennent au moins un produit — sert à masquer les
+  // liens du carrousel et des raccourcis vers des pages vides.
+  const available = [
+    ...new Set(products.map((p) => p.categoryId)),
+    ...(products.some(
+      (p) => p.promoPrice != null && p.promoPrice > 0 && p.promoPrice < p.price
+    )
+      ? ["promotions"]
+      : []),
+  ];
+
   // Une section par catégorie qui contient des produits
   const sections = categories
     .map((c) => ({
@@ -43,12 +54,12 @@ export default async function Home() {
       <Reveal className="flex gap-4">
         <CategorySidebar />
         <div className="min-w-0 flex-1">
-          <HeroBanner />
+          <HeroBanner available={available} />
         </div>
       </Reveal>
 
       <Reveal delay={80}>
-        <QuickCategories />
+        <QuickCategories available={available} />
       </Reveal>
       <Reveal delay={120}>
         <TrustBand />
