@@ -47,7 +47,10 @@ export async function askAssistant(message: string, history: ChatTurn[]) {
   const line = (p: (typeof products)[number]) =>
     `- ${p.name} | ${formatPrice(p.promoPrice ?? p.price)} | ` +
     `${STATUS[p.status] ?? p.status} | qté ${p.stock} | ` +
-    `${catName.get(p.categoryId) ?? p.categoryId} | lien: /produit/${p.slug}`;
+    `${catName.get(p.categoryId) ?? p.categoryId} | lien: /produit/${p.slug}` +
+    (p.description
+      ? ` | ${p.description.replace(/\s+/g, " ").slice(0, 120)}`
+      : "");
 
   const catalog = products.slice(0, MAX_PRODUCTS).map(line).join("\n");
 
