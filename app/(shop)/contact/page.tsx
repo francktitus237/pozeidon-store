@@ -87,7 +87,7 @@ export default async function ContactPage() {
           <p className="mb-5 mt-1 text-sm text-muted-foreground">
             Décrivez votre besoin — le message part directement sur notre
             WhatsApp.
-          </p>whatsapp={contact.whatsapp} 
+          </p>
           <ContactForm />
         </div>
       </div>
