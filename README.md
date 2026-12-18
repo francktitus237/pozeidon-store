@@ -1,211 +1,158 @@
 # Pozeidon Store
 
-> Boutique en ligne et dashboard d'administration pour **Pozeidon Engineering** — vente d'accessoires et équipements Starlink, câbles, supports, onduleurs et services d'installation au Cameroun.
+> Boutique e-commerce et back-office de **Pozeidon Engineering SARL** — vente d'équipement Starlink, informatique et services d'installation au Cameroun.
+>
+> **Production : https://pozeidon-eng.com**
 
 ## Fonctionnalités
 
 ### Storefront
-- **Catalogue produits** par catégories avec fiches détaillées (galerie multi-photos + lightbox, vidéo YouTube/mp4, prix promo, stock).
-- **Seed automatique** : au démarrage, le catalogue (ordinateurs Glotelho) et ses images sont peuplés en base si absents (`lib/seed-runner.ts`).
-- **Recherche** multi-mots (nom, description, référence) — desktop et mobile.
-- **Panier** Redux Toolkit avec quantités, frais de livraison par ville et persistance.
-- **Codes promo** au panier et au checkout (pourcentage, usage limité).
-- **Suivi de commande** dans l'espace client (numéro + téléphone).
-- **Bannière d'annonce animée** (marquee), fermable par l'utilisateur, modifiable depuis l'admin.
-- **Bannière cookies** configurable.
-- **SEO** : sitemap dynamique, robots.txt, OpenGraph produit/catégorie/page.
-- **Pages** : Services, Installation, Entreprises, Contact, Conseils, À propos, Mentions légales, CGV, Confidentialité, Livraison & retours.
+- **Catalogue** par catégories : fiches détaillées (multi-photos + lightbox, vidéo YouTube/mp4, prix promo, stock réel, avis clients).
+- **Recherche** multi-mots (nom, description, référence).
+- **Panier** Redux Toolkit : quantités, frais de livraison par ville, persistance.
+- **Checkout** : paiement à la livraison, MTN MoMo / Orange Money (instructions ou **Fapshi** en ligne avec écran d'attente), codes promo, options d'installation payantes, numéro Momo payeur.
+- **Espace client** : suivi de commande par numéro + téléphone, « numéro oublié ».
+- **Favoris** : liste de souhaits persistante, badge dans la navigation.
+- **Alertes retour en stock** : le visiteur laisse son contact sur une fiche épuisée.
+- **Assistant IA** (Gemini) : répond en français sur produits/prix/stock/livraison — lit le catalogue en direct à chaque question + synthèse vocale (TTS).
+- **Newsletter** : inscription footer, campagnes depuis l'admin, désinscription.
+- **SEO** : sitemap dynamique (pages + catégories avec produits + fiches), robots.txt, OpenGraph/Twitter Cards, JSON-LD produit.
+- **PWA** : manifest + service worker, notifications push admin.
+- **Pages** : Services, Installation (formulaire devis), Entreprises, Contact, Conseils, Mentions légales, CGV, Confidentialité, Livraison & retours.
+- **Bannières** : annonce marquee + bannière cookies, toutes deux configurables.
 
-### Dashboard admin (`/gestion`)
-- **Produits** : CRUD complet — multi-photos par article (vue face/arrière…, photo principale au choix via ★), vidéo (upload mp4/webm/mov ou URL YouTube), badges promo/stock/nouveau.
-- **Commandes** : liste filtrable, changement de statut, export CSV.
-- **Clients** : vue consolidée depuis les commandes (nom, téléphone, CA).
-- **Statistiques** : KPI chiffre d'affaires, commandes, panier moyen, alertes stock.
-- **Réglages** : contact, livraison, paiement, bannière d'annonce, bannière cookies, codes promo.
-- **Contenu** : réalisations, témoignages, conseils, vidéo promotionnelle.
-- **Installations** : suivi des demandes.
+### Back-office (`/gestion`)
+- **Articles** : CRUD produits, multi-photos (★ = principale), vidéo, badges, partage auto **Facebook/Instagram** (Meta).
+- **Commandes** : statuts, export CSV · **Clients** : vue consolidée (CA par client).
+- **Promos** : codes à pourcentage, usage limité · **Avis** : modération.
+- **Newsletter** : envoi de campagnes + code promo de bienvenue.
+- **Alertes** : file des demandes « retour en stock ».
+- **Contenu** : réalisations, témoignages, conseils, vidéo promo, bannières.
+- **Installations** : suivi des demandes de devis Starlink.
+- **Statistiques** : CA, commandes, panier moyen, alertes stock.
+- **Comptes** : gestion des administrateurs.
+- **Réglages** : contact, tarifs/livraison, paiement (MoMo/Orange/Fapshi), réseaux sociaux, emails (Resend), IA (Gemini), analytics (GA4), bannières.
+  → Détail complet : [`docs/CONFIGURATION.md`](docs/CONFIGURATION.md)
 
 ## Stack technique
 
 | Domaine | Technologie |
 |---|---|
-| Framework | Next.js 16 (App Router, RSC, Server Actions) |
+| Framework | Next.js 16 — App Router, RSC, Server Actions |
 | UI | React 19, Tailwind CSS v4, Base UI, shadcn/ui, Lucide |
-| État client | Redux Toolkit |
-| Base de données | Postgres en production, SQLite en développement (Drizzle ORM) |
-| Auth | NextAuth v5 (credentials admin) |
-| Validation | Zod, React Hook Form |
-| Uploads | Table `files` en base (base64) par défaut, disque en secours, Cloudinary optionnel |
-| Déploiement | Docker (`output: standalone`) sur Dokploy / VPS |
+| État client | Redux Toolkit (panier, favoris) |
+| Base | PostgreSQL (prod) / SQLite (dev) — Drizzle ORM |
+| Auth | Auth.js v5 — credentials admin |
+| Uploads | **Cloudinary** en prod, table `files` (base64) en fallback |
+| IA | Gemini (chat + TTS) — clé côté serveur |
+| Emails | Resend (optionnel) |
+| Paiement | Fapshi MoMo/Orange (optionnel) |
+| Déploiement | Docker `output: standalone` → Dokploy sur VPS + Traefik (HTTPS auto) |
+
+## Architecture
+
+```
+┌────────────┐   HTTPS    ┌──────────────┐
+│  Navigateur│◄──────────►│   Traefik    │  (Let's Encrypt auto)
+└────────────┘            └──────┬───────┘
+                                 │ :3000
+                      ┌──────────▼───────────┐
+                      │  Next.js (container) │──► Cloudinary (images)
+                      │   pozeidon-store     │──► Gemini API (assistant)
+                      └──────────┬───────────┘──► Fapshi / Resend / Meta
+                                 │ SQL
+                      ┌──────────▼───────────┐
+                      │  Postgres (container)│  réseau interne, non exposé
+                      └──────────────────────┘
+```
+
+CI/CD : `git push` → webhook GitHub → Dokploy rebuild → déploiement automatique.
 
 ## Démarrage en local
-
-### 1. Installer les dépendances
 
 ```bash
 npm install
 ```
 
-### 2. Créer le fichier `.env.local`
-
-À la racine du projet :
+`.env.local` minimal :
 
 ```env
-# Base de données locale SQLite
 DATABASE_URL="dev.db"
-
-# Clé secrète NextAuth (génère une valeur avec : openssl rand -base64 32)
-AUTH_SECRET="change-moi-immédiatement"
-
-# Identifiants admin /gestion
+AUTH_SECRET="change-moi"          # openssl rand -hex 32
 ADMIN_USERNAME="admin"
 ADMIN_PASSWORD="admin123"
-
-# URL canonique du site (optionnel en dev)
 NEXT_PUBLIC_SITE_URL="http://localhost:3000"
 ```
 
-### 3. Initialiser la base de données
-
 ```bash
-npx tsx scripts/init-dev-db.ts
+npx tsx scripts/init-dev-db.ts    # tables SQLite + catégories
+npm run dev                       # http://localhost:3000 (+ /gestion)
 ```
-
-Ce script crée les tables SQLite et les catégories par défaut.
-
-### 4. Lancer le serveur de développement
-
-```bash
-npm run dev
-```
-
-Le site est disponible sur [http://localhost:3000](http://localhost:3000).
-L'admin est sur [http://localhost:3000/gestion](http://localhost:3000/gestion).
 
 ### Scripts utiles
 
 ```bash
-npx drizzle-kit push            # synchroniser le schéma SQLite
-npx drizzle-kit studio          # explorer la base SQLite
-npx tsc --noEmit                # vérifier les types
-npm run build                   # build de production local
+npx drizzle-kit push     # sync schéma
+npx drizzle-kit studio   # explorer la base
+npx tsc --noEmit         # typecheck
+npm run build            # build de prod
 ```
 
 ## Variables d'environnement
 
 | Variable | Requise | Description |
 |---|---|---|
-| `DATABASE_URL` | Oui | `postgres://...` en production, `dev.db` en local |
-| `AUTH_SECRET` | Oui | Clé secrète NextAuth |
-| `ADMIN_USERNAME` | Oui | Identifiant admin |
-| `ADMIN_PASSWORD` | Oui | Mot de passe admin |
-| `NEXT_PUBLIC_SITE_URL` | Fortement conseillée | URL publique du site (`https://pozeidon.floobank.com`) |
-| `UPLOAD_DIR` | Non | Chemin du dossier uploads disque (fallback uniquement) |
-| `CLOUDINARY_CLOUD_NAME` | Non | Nom du cloud Cloudinary |
-| `CLOUDINARY_API_KEY` | Non | Clé API Cloudinary |
-| `CLOUDINARY_API_SECRET` | Non | Secret API Cloudinary |
+| `DATABASE_URL` | Oui | `postgres://…` en prod, `dev.db` en local |
+| `AUTH_SECRET` | Oui | Secret de session (64 hex) — sert aussi de clé `x-import-key` |
+| `AUTH_URL` / `AUTH_TRUST_HOST` | Prod | `https://pozeidon-eng.com` / `true` (proxy Traefik) |
+| `ADMIN_USERNAME` / `ADMIN_PASSWORD` | Oui | Premier compte admin |
+| `NEXT_PUBLIC_SITE_URL` | Fortement conseillée | URL publique (sitemap, OG, canonical) |
+| `CLOUDINARY_*` | Prod | Uploads images/vidéos → CDN |
+| `GEMINI_*` | Prod | Assistant IA + voix |
+| `UPLOAD_DIR` | Non | Fallback disque pour `/uploads` |
 
-> **Cloudinary** : si ces 3 variables sont renseignées, les uploads d'images/vidéos sont envoyés sur Cloudinary au lieu de la table `files`.
+## API utile
 
-## Upload d'images et vidéos
+| Route | Usage |
+|---|---|
+| `GET /api/feed` | Flux produits (Google Merchant) |
+| `GET /api/admin/seed-catalog` | Relance le seed (session admin) |
+| `POST /api/admin/import-products` | Import en masse — header `x-import-key` = `AUTH_SECRET` |
+| `DELETE /api/admin/import-products?reference=R1,R2` | Purge par références |
+| `POST /api/upload` | Upload image/vidéo (session admin) |
+| `POST /api/upload-public` | Upload formulaire installation |
 
-### Option A — Stockage en base (par défaut)
+## Déploiement (production actuelle)
 
-Sans Cloudinary, `POST /api/upload` enregistre le fichier **dans la table `files` de la base** (base64 + MIME). Il est ensuite servi par la route `/uploads/<nom>`.
+| Élément | Valeur |
+|---|---|
+| Serveur | VPS Ubuntu (Docker Swarm), `51.79.73.254` |
+| Orchestrateur | Dokploy (http://51.79.73.254:3000) |
+| Domaine | `pozeidon-eng.com` + `www` (DNS Hostinger) |
+| SSL | Let's Encrypt via Traefik (auto) |
+| Base | Postgres `pozeidon-postgres-*` (réseau interne) |
 
-- **Aucun volume Docker requis** — les fichiers survivent aux redéploiements puisqu'ils sont en base.
-- Images : max 5 Mo. Vidéos (mp4/webm/mov) : max 100 Mo (attention : une vidéo lourde grossit fortement la base — préférer YouTube ou Cloudinary).
-- Les images du seed catalogue (`public/images/products/`) sont aussi copiées dans `files` au démarrage.
+Au démarrage (`instrumentation.ts` → `lib/init-db.ts`) : création des tables,
+catégories par défaut et **seed catalogue** si vide (idempotent).
 
-### Option B — Cloudinary
-
-Ajoute les 3 variables `CLOUDINARY_*` dans l'environnement de production. Les uploads partent sur Cloudinary — recommandé si tu prévois beaucoup de vidéos ou d'images lourdes.
-
-### Secours disque
-
-La route `/uploads/[name]` vérifie aussi le disque (`UPLOAD_DIR` ou `uploads/`) puis `public/images/` pour les fichiers écrits avant la migration en base.
-
-## Déploiement avec Docker (Dokploy)
-
-Le projet inclut un `Dockerfile` optimisé pour `output: "standalone"`.
-
-### Étapes
-
-1. **Pousse le code** sur GitHub/GitLab.
-2. Dans Dokploy, crée un service **Application** et connecte le dépôt.
-3. Dans **Environment**, ajoute les variables obligatoires :
-
-   ```env
-   DATABASE_URL=postgres://user:password@host:5432/pozeidon
-   AUTH_SECRET=<valeur-sécurisée>
-   ADMIN_USERNAME=admin
-   ADMIN_PASSWORD=<mot-de-passe-fort>
-   NEXT_PUBLIC_SITE_URL=https://ton-domaine.com
-   ```
-
-4. Redéploie le service.
-
-### Seed automatique au déploiement
-
-Au démarrage (`instrumentation.ts` → `lib/init-db.ts`), l'application :
-
-1. crée/vérifie les tables Postgres (dont `files`),
-2. insère les catégories si la table est vide,
-3. **seede le catalogue** (`lib/seed-runner.ts`) : les images de `public/images/products/` sont copiées dans la table `files`, puis les produits absents sont insérés. Idempotent — aucun doublon aux redémarrages.
-
-Log attendu : `[db] Catalogue seedé : N produits, M images en base.`
-
-Pour relancer le seed manuellement : `GET /api/admin/seed-catalog` (authentifié).
-
-### Volume /app/uploads — attention
-
-Le montage d'un volume n'est **plus nécessaire** pour les uploads (stockage en base). Si tu configures quand même un **bind mount** dans Dokploy (Mount Path `/app/uploads`), **le dossier source doit exister sur l'hôte** :
-
-```bash
-sudo mkdir -p /app/uploads   # sur le VPS, sinon Swarm rejette les tâches
-```
-
-Sans ce dossier, les tâches sont rejetées avec `bind source path does not exist: /app/uploads` et le site renvoie Bad Gateway.
-
-### Points d'attention
-
-- `output: "standalone"` est activé dans `next.config.ts`.
-- Les images du site sont servies en mode `unoptimized` car le package `sharp` n'est pas inclus dans l'image Docker. Cela évite les erreurs d'optimisation d'images en production.
-- Les fichiers uploadés vont en base par défaut : aucun volume nécessaire, ils survivent aux rebuilds.
-
-## Structure du projet
+## Structure
 
 ```
-app/            routes storefront + admin (App Router)
-components/     UI (layout, shop, cart, admin, ui/)
-features/       logique métier (products, cart, orders, admin)
-lib/            db (Drizzle + tables files), settings, store, utils
-                seed-catalog.ts (données), seed-runner.ts (seed auto au démarrage)
-hooks/          use-cart, etc.
-types/          modèles partagés (Product, Order, CartItem…)
-public/         images statiques, logo, favicon
-uploads/        fichiers uploadés en local — fallback disque (non versionné)
-Dockerfile      image de production
+app/            routes storefront + admin + api (App Router)
+components/     UI : layout/ shop/ cart/ admin/ ui/ contact/
+features/       métier : products, orders, admin, assistant, stock-alerts…
+lib/            db (Drizzle), settings, constants, social, email, seed-*
+public/         statique (logo, images, manifest.json, sw.js)
+docs/           CONFIGURATION.md, charte-graphique.md
+Dockerfile      image de production standalone
 ```
 
-## Dépannage courant
+## Dépannage
 
-### Les images du hero ne s'affichent pas après déploiement
-- Vérifie que `images.unoptimized: true` est bien dans `next.config.ts`.
-- Redéploie après modification de la config.
-
-### Bad Gateway — le conteneur ne démarre pas
-- Dans Dokploy → Deployments, ou SSH : `docker service ps <service> --no-trunc | head -15` pour voir pourquoi les tâches sont rejetées.
-- Erreur fréquente : `bind source path does not exist: /app/uploads` → créer le dossier sur l'hôte : `sudo mkdir -p /app/uploads`. Le service redémarre tout seul, sans redeploy.
-
-### Les images produit ne s'affichent pas
-- Les fichiers `/uploads/<nom>` sont servis depuis la table `files` — vérifier que l'upload a bien abouti (log `[upload] saved in db`).
-- Les images du catalogue seedé sont copiées dans `files` au démarrage — vérifier le log `[db] Catalogue seedé`.
-
-### L'upload d'image renvoie 502
-- Le conteneur ne tourne probablement pas (voir Bad Gateway ci-dessus).
-- Consulte les logs Dokploy pour voir le message d'erreur exact.
-
-### La base de données ne se connecte pas en production
-- Vérifie que `DATABASE_URL` commence bien par `postgres://`.
-- Vérifie que le service Postgres est accessible depuis le conteneur applicatif.
+| Symptôme | Vérifier |
+|---|---|
+| Bad Gateway | Dokploy → Deployments ; `docker service ps <svc> --no-trunc` |
+| Images KO | `images.unoptimized: true` dans `next.config.ts` ; uploads Cloudinary si `CLOUDINARY_*` absentes → table `files` |
+| Assistant muet | `GEMINI_API_KEY` + `GEMINI_MODEL` valides (test : aistudio.google.com) |
+| Emails muets | `resendApiKey` + domaine vérifié (SPF/DKIM dans Hostinger) |
+| Paiement en ligne absent | `fapshiEnabled` + clés dans Réglages → Paiement |
