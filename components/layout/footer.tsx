@@ -218,11 +218,19 @@ export async function Footer() {
       </div>
 
       <div className="border-t border-navy-700 py-4">
-        <div className="container mx-auto flex flex-col items-center justify-between gap-2 px-4 text-center text-xs text-sky-100/70 sm:flex-row sm:text-left">
-          <p>
-            © {new Date().getFullYear()} {SITE_NAME}. Tous droits réservés.
+        <div className="container mx-auto flex flex-col items-center gap-2 px-4 text-center text-xs text-sky-100/70">
+          <div className="flex w-full flex-col items-center justify-between gap-2 sm:flex-row sm:text-left">
+            <p>
+              © {new Date().getFullYear()} {SITE_NAME}. Tous droits réservés.
+            </p>
+            <p>Accessoires Starlink &amp; informatique — Cameroun</p>
+          </div>
+          <p className="max-w-3xl text-[11px] leading-relaxed text-sky-100/50">
+            Starlink® est une marque déposée de SpaceX. {SITE_NAME} est un
+            revendeur indépendant d&apos;équipements et d&apos;accessoires
+            compatibles — ce site n&apos;est ni affilié, ni sponsorisé, ni
+            approuvé par SpaceX ou Starlink.
           </p>
-          <p>Accessoires Starlink &amp; informatique — Cameroun</p>
         </div>
       </div>
     </footer>

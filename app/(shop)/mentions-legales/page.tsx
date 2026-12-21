@@ -42,6 +42,17 @@ export default function MentionsLegalesPage() {
       </section>
 
       <section className="space-y-3">
+        <h2 className="text-lg font-semibold text-navy-900">Marques déposées</h2>
+        <p>
+          Starlink® est une marque déposée de Space Exploration Technologies Corp. (SpaceX).
+          {SITE_NAME} est un revendeur indépendant d&apos;équipements et d&apos;accessoires compatibles
+          avec les produits Starlink. {SITE_NAME} n&apos;est ni affilié, ni sponsorisé, ni approuvé
+          par SpaceX ou Starlink. Les noms de marques cités sur ce site le sont uniquement pour
+          identifier la compatibilité des produits proposés à la vente.
+        </p>
+      </section>
+
+      <section className="space-y-3">
         <h2 className="text-lg font-semibold text-navy-900">Responsabilité</h2>
         <p>
           {SITE_NAME} s&apos;efforce d&apos;assurer l&apos;exactitude et la mise à jour des informations diffusées sur le site. Toutefois, elle ne saurait garantir l&apos;absence d&apos;erreurs ou d&apos;omissions et décline toute responsabilité en cas d&apos;indisponibilité temporaire du site.
