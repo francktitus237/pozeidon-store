@@ -7,8 +7,8 @@ export const metadata = { title: "Entreprises — Pozeidon Engineering SARL" };
 const OFFERS = [
   {
     icon: Wifi,
-    title: "Internet Starlink pour entreprise",
-    text: "Connexion haut débit pour bureaux, hôtels et sites éloignés — déploiement rapide avec installation clé en main.",
+    title: "Internet par satellite pour entreprise",
+    text: "Installation et mise en service de votre solution Internet par satellite (kit Starlink) pour bureaux, hôtels et sites éloignés. L'abonnement Starlink est souscrit par vos soins auprès de starlink.com.",
   },
   {
     icon: Building2,

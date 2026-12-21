@@ -167,7 +167,7 @@ export async function Footer() {
             <ul className="space-y-2 text-sm text-sky-100">
               {[
                 { href: "/boutique", label: "Toute la boutique" },
-                { href: "/installation", label: "Installation certifiée" },
+                { href: "/installation", label: "Installation professionnelle" },
                 { href: "/compte", label: "Suivre ma commande" },
                 { href: "/services", label: "Nos services" },
               ].map((l) => (

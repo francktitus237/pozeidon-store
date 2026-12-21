@@ -59,7 +59,7 @@ export default async function InstallationPage() {
       <div className="bg-navy-900 px-4 py-12 text-center text-white">
         <Wrench className="mx-auto mb-3 h-10 w-10 text-sky-300" />
         <h1 className="text-3xl font-bold">
-          Installation Starlink par des techniciens certifiés
+          Installation de votre kit Starlink par des techniciens qualifiés
         </h1>
         <p className="mx-auto mt-2 max-w-xl text-sm text-sky-100">
           Devis gratuit · Réponse sous 24 h · Intervention à Douala, Yaoundé et

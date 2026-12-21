@@ -3,7 +3,7 @@ import { Truck, BadgeCheck, ShieldCheck, Banknote } from "lucide-react";
 const PROMISES = [
   { icon: Truck, text: "Livraison 24-72 h" },
   { icon: BadgeCheck, text: "Matériel authentique garanti" },
-  { icon: ShieldCheck, text: "Technicien certifié" },
+  { icon: ShieldCheck, text: "Installation professionnelle" },
   { icon: Banknote, text: "Paiement à la livraison possible" },
 ];
 
