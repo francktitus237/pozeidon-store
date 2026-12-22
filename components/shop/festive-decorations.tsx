@@ -62,9 +62,9 @@ export function SantaHat() {
   return (
     <span
       aria-hidden
-      className="absolute -top-3 -left-2.5 -rotate-12 drop-shadow-md"
+      className="absolute -top-2 left-1/2 -translate-x-1/2 -rotate-12 drop-shadow-md"
     >
-      <svg width="32" height="28" viewBox="0 0 32 30" fill="none">
+      <svg width="30" height="26" viewBox="0 0 32 30" fill="none">
         {/* bonnet rouge tombant vers la droite */}
         <path
           d="M5 21 C5 11 12 4 22 5 C26 5.5 28 8 27 11 C23 9 17 11 14 21 Z"
