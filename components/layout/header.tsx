@@ -7,6 +7,7 @@ import { getVisibleCategories } from "@/features/products/queries";
 import { CartButton } from "./cart-button";
 import { WishlistNavButton } from "./wishlist-nav-button";
 import { SearchBar } from "./search-bar";
+import { SantaHat } from "@/components/shop/festive-decorations";
 
 const NAV_LINKS = [
   { href: "/boutique", label: "Boutique" },
@@ -26,13 +27,16 @@ export async function Header() {
         <MobileNav categories={categories} />
 
         <Link href="/" className="flex shrink-0 items-center gap-2.5">
-          <Image
-            src="/logo-mark.png"
-            alt={`Logo ${SITE_NAME}`}
-            width={44}
-            height={44}
-            className="h-11 w-11 object-contain"
-          />
+          <span className="relative">
+            <Image
+              src="/logo-mark.png"
+              alt={`Logo ${SITE_NAME}`}
+              width={44}
+              height={44}
+              className="h-11 w-11 object-contain"
+            />
+            <SantaHat />
+          </span>
           <span className="hidden flex-col leading-tight sm:flex">
             <span className="text-base font-bold uppercase tracking-wide text-navy-900">
               Pozeidon

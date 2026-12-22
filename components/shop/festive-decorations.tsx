@@ -16,6 +16,28 @@ function inFestiveSeason(d = new Date()) {
   return (month === 11 && day >= 15) || (month === 0 && day <= 6);
 }
 
+// Chapeau de Noël posé sur le logo — affiché uniquement en saison.
+export function SantaHat() {
+  const [show, setShow] = useState(false);
+  useEffect(() => setShow(inFestiveSeason()), []);
+  if (!show) return null;
+  return (
+    <span
+      aria-hidden
+      className="absolute -top-1.5 -left-1.5 -rotate-[24deg]"
+    >
+      <svg width="22" height="20" viewBox="0 0 24 22" fill="none">
+        {/* pointe du bonnet */}
+        <path d="M4 16 L20 16 L15 4 Z" fill="#dc2626" />
+        {/* pompon */}
+        <circle cx="16" cy="3.5" r="3" fill="#ffffff" />
+        {/* bordure blanche du bonnet */}
+        <rect x="2" y="14" width="20" height="6" rx="3" fill="#ffffff" />
+      </svg>
+    </span>
+  );
+}
+
 export function FestiveDecorations() {
   const [enabled, setEnabled] = useState(false);
 
@@ -33,6 +55,8 @@ export function FestiveDecorations() {
         left: Math.random() * 100,
         // 1 flocon sur 4 : gros et flouté (premier plan) — les autres petits et nets
         front: i % 4 === 0,
+        // flocons bleus : visibles sur fond clair — blancs : sur fond foncé
+        color: i % 3 === 0 ? "#94a3b8" : "#ffffff",
         size: i % 4 === 0 ? 5 + Math.random() * 4 : 2 + Math.random() * 3,
         duration: i % 4 === 0 ? 7 + Math.random() * 5 : 12 + Math.random() * 9,
         delay: -Math.random() * 20,
@@ -89,13 +113,16 @@ export function FestiveDecorations() {
         {flakes.map((f) => (
           <span
             key={f.id}
-            className="festive-flake absolute -top-3 rounded-full bg-white"
+            className="festive-flake absolute -top-3 rounded-full"
             style={
               {
                 left: `${f.left}%`,
                 width: f.size,
                 height: f.size,
                 opacity: f.opacity,
+                backgroundColor: f.color,
+                // léger contour pour détacher le blanc sur fond clair
+                boxShadow: "0 0 0 0.6px rgba(71, 85, 105, 0.4)",
                 filter: f.front ? "blur(1px)" : undefined,
                 animationDuration: `${f.duration}s`,
                 animationDelay: `${f.delay}s`,
