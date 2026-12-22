@@ -16,6 +16,31 @@ function inFestiveSeason(d = new Date()) {
   return (month === 11 && day >= 15) || (month === 0 && day <= 6);
 }
 
+// Message commercial selon la date — pensé e-commerce :
+// urgence livraison avant Noël, puis vœux de fin d'année.
+function festiveMessage(d = new Date()): string | null {
+  const m = d.getMonth();
+  const day = d.getDate();
+  const year = d.getFullYear();
+  if (m === 11 && day < 22) {
+    const left = 22 - day;
+    return `🎁 Noël : commandez avant le 22/12 à 18 h pour être livré sous le sapin — plus que ${left} jour${left > 1 ? "s" : ""} !`;
+  }
+  if (m === 11 && day <= 24) {
+    return "🎄 Dernières heures : commandez avant 18 h pour une livraison avant Noël !";
+  }
+  if (m === 11 && day === 25) {
+    return "🎄 Toute l'équipe Pozeidon Engineering vous souhaite un Joyeux Noël !";
+  }
+  if (m === 11) {
+    return "🎆 Bonnes fêtes de fin d'année — la boutique reste ouverte pour vos commandes.";
+  }
+  if (m === 0 && day === 1) {
+    return `🎆 Bonne année ${year} ! Meilleurs vœux de la part de Pozeidon Engineering.`;
+  }
+  return `✨ Bonne année ${year} — merci pour votre confiance, la boutique est ouverte.`;
+}
+
 // Chapeau de Noël posé sur le logo — affiché uniquement en saison.
 export function SantaHat() {
   const [show, setShow] = useState(false);
@@ -41,11 +66,14 @@ export function SantaHat() {
 export function FestiveDecorations() {
   const [enabled, setEnabled] = useState(false);
 
+  const [message, setMessage] = useState<string | null>(null);
+
   useEffect(() => {
     const reduced = window.matchMedia(
       "(prefers-reduced-motion: reduce)"
     ).matches;
     setEnabled(inFestiveSeason() && !reduced);
+    setMessage(inFestiveSeason() ? festiveMessage() : null);
   }, []);
 
   const flakes = useMemo(
@@ -104,6 +132,13 @@ export function FestiveDecorations() {
           </span>
         ))}
       </div>
+
+      {/* Message festif commercial (livraison Noël, vœux) */}
+      {message && (
+        <div className="bg-cta-500 px-4 py-1.5 text-center text-[13px] font-semibold text-navy-900">
+          {message}
+        </div>
+      )}
 
       {/* Neige en surcouche non interactive */}
       <div
