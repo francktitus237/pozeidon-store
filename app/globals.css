@@ -240,7 +240,7 @@
 }
 
 .festive-bulb {
-  animation: twinkle 1.2s ease-in-out infinite;
+  animation: twinkle 1.6s ease-in-out infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {

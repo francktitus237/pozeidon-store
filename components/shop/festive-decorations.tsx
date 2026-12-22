@@ -31,21 +31,25 @@ export function FestiveDecorations() {
       Array.from({ length: FLAKES }, (_, i) => ({
         id: i,
         left: Math.random() * 100,
-        size: 2.5 + Math.random() * 4.5,
-        duration: 9 + Math.random() * 11,
+        // 1 flocon sur 4 : gros et flouté (premier plan) — les autres petits et nets
+        front: i % 4 === 0,
+        size: i % 4 === 0 ? 5 + Math.random() * 4 : 2 + Math.random() * 3,
+        duration: i % 4 === 0 ? 7 + Math.random() * 5 : 12 + Math.random() * 9,
         delay: -Math.random() * 20,
-        opacity: 0.35 + Math.random() * 0.55,
+        opacity: i % 4 === 0 ? 0.5 + Math.random() * 0.3 : 0.3 + Math.random() * 0.45,
         drift: Math.random() * 80 - 40,
       })),
     []
   );
 
+  // Hauteurs de suspension alternées : l'arc rend la guirlande réaliste
   const bulbs = useMemo(
     () =>
       Array.from({ length: BULBS }, (_, i) => ({
         id: i,
         color: BULB_COLORS[i % BULB_COLORS.length],
         delay: (i % 5) * 0.24,
+        stem: [3, 6, 9, 6][i % 4],
       })),
     []
   );
@@ -54,21 +58,26 @@ export function FestiveDecorations() {
 
   return (
     <>
-      {/* Guirlande lumineuse sous le bandeau d'annonce */}
+      {/* Guirlande lumineuse : fil + ampoules suspendues à hauteur variable */}
       <div
         aria-hidden
-        className="flex justify-between gap-1 overflow-hidden bg-navy-900 px-3 py-1.5"
+        className="flex justify-between border-t border-white/10 bg-navy-900 px-3 pb-1.5 sm:px-6"
       >
         {bulbs.map((b) => (
-          <span
-            key={b.id}
-            className="festive-bulb h-1.5 w-1.5 shrink-0 rounded-full sm:h-2 sm:w-2"
-            style={{
-              backgroundColor: b.color,
-              color: b.color,
-              animationDelay: `${b.delay}s`,
-            }}
-          />
+          <span key={b.id} className="flex flex-col items-center">
+            <span
+              className="w-px bg-white/25"
+              style={{ height: `${b.stem}px` }}
+            />
+            <span
+              className="festive-bulb h-2 w-2 rounded-full sm:h-2.5 sm:w-2.5"
+              style={{
+                backgroundColor: b.color,
+                color: b.color,
+                animationDelay: `${b.delay}s`,
+              }}
+            />
+          </span>
         ))}
       </div>
 
@@ -87,6 +96,7 @@ export function FestiveDecorations() {
                 width: f.size,
                 height: f.size,
                 opacity: f.opacity,
+                filter: f.front ? "blur(1px)" : undefined,
                 animationDuration: `${f.duration}s`,
                 animationDelay: `${f.delay}s`,
                 "--drift": `${f.drift}px`,
