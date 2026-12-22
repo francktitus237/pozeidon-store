@@ -62,15 +62,23 @@ export function SantaHat() {
   return (
     <span
       aria-hidden
-      className="absolute -top-1.5 -left-1.5 -rotate-[24deg]"
+      className="absolute -top-3 -left-2.5 -rotate-12 drop-shadow-md"
     >
-      <svg width="22" height="20" viewBox="0 0 24 22" fill="none">
-        {/* pointe du bonnet */}
-        <path d="M4 16 L20 16 L15 4 Z" fill="#dc2626" />
-        {/* pompon */}
-        <circle cx="16" cy="3.5" r="3" fill="#ffffff" />
-        {/* bordure blanche du bonnet */}
-        <rect x="2" y="14" width="20" height="6" rx="3" fill="#ffffff" />
+      <svg width="32" height="28" viewBox="0 0 32 30" fill="none">
+        {/* bonnet rouge tombant vers la droite */}
+        <path
+          d="M5 21 C5 11 12 4 22 5 C26 5.5 28 8 27 11 C23 9 17 11 14 21 Z"
+          fill="#dc2626"
+        />
+        {/* pli du bonnet */}
+        <path
+          d="M14 21 C17 11 23 9 27 11 L25 14 C22 13 18 15 16 21 Z"
+          fill="#b91c1c"
+        />
+        {/* pompon blanc */}
+        <circle cx="27" cy="10" r="4" fill="#ffffff" stroke="#e2e8f0" />
+        {/* bordure blanche */}
+        <rect x="1" y="19" width="20" height="9" rx="4.5" fill="#ffffff" stroke="#e2e8f0" />
       </svg>
     </span>
   );
