@@ -5,6 +5,7 @@ import { WhatsAppFloat } from "@/components/layout/whatsapp-float";
 import { CookieBanner } from "@/components/layout/cookie-banner";
 import { AnnouncementBanner } from "@/components/layout/announcement-banner";
 import { AiAssistant } from "@/components/shop/ai-assistant";
+import { FestiveDecorations } from "@/components/shop/festive-decorations";
 import {
   getAiConfig,
   getAnnouncement,
@@ -31,6 +32,7 @@ export default async function ShopLayout({
         announcement={announcement}
         bgClass={getAnnouncementBg(announcement.bg)}
       />
+      <FestiveDecorations />
       <Header />
       {children}
       <Footer />

@@ -191,6 +191,28 @@
   }
 }
 
+/* ── Décorations festives (Noël / fin d'année) ── */
+@keyframes snowfall {
+  from {
+    transform: translate3d(0, -2vh, 0);
+  }
+  to {
+    transform: translate3d(var(--drift, 0px), 105vh, 0);
+  }
+}
+
+@keyframes twinkle {
+  0%,
+  100% {
+    opacity: 1;
+    box-shadow: 0 0 6px 1.5px currentColor;
+  }
+  50% {
+    opacity: 0.35;
+    box-shadow: 0 0 1px 0 currentColor;
+  }
+}
+
 @layer utilities {
   .animate-marquee {
     animation: marquee 20s linear infinite;
@@ -208,6 +230,23 @@
     .animate-kenburns {
       animation: none;
     }
+  }
+}
+
+.festive-flake {
+  animation-name: snowfall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+.festive-bulb {
+  animation: twinkle 1.2s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .festive-flake,
+  .festive-bulb {
+    animation: none;
   }
 }
 
