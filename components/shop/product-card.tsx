@@ -3,6 +3,7 @@ import { SkeletonImage } from "@/components/ui/skeleton-image";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { WishlistButton } from "@/components/shop/wishlist-button";
+import { GiftBadge } from "@/components/shop/festive-decorations";
 import { priceLabel } from "@/lib/constants";
 import type { Product } from "@/types";
 
@@ -71,6 +72,7 @@ export function ProductCard({
                 Populaire
               </Badge>
             )}
+            {!isOut && <GiftBadge />}
           </div>
           <div className="absolute right-2 top-2">
             <WishlistButton product={product} />

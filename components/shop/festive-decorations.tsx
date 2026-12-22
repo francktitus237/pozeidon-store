@@ -5,6 +5,7 @@
 // Désactivées si l'utilisateur préfère réduire les animations.
 
 import { useEffect, useMemo, useState } from "react";
+import { Badge } from "@/components/ui/badge";
 
 const FLAKES = 50;
 const BULBS = 28;
@@ -39,6 +40,18 @@ function festiveMessage(d = new Date()): string | null {
     return `🎆 Bonne année ${year} ! Meilleurs vœux de la part de Pozeidon Engineering.`;
   }
   return `✨ Bonne année ${year} — merci pour votre confiance, la boutique est ouverte.`;
+}
+
+// Badge « Idée cadeau » sur les fiches produits — saison uniquement.
+export function GiftBadge() {
+  const [show, setShow] = useState(false);
+  useEffect(() => setShow(inFestiveSeason()), []);
+  if (!show) return null;
+  return (
+    <Badge className="bg-red-600 text-white hover:bg-red-600">
+      🎁 Idée cadeau
+    </Badge>
+  );
 }
 
 // Chapeau de Noël posé sur le logo — affiché uniquement en saison.
