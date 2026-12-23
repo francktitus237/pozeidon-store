@@ -19,6 +19,18 @@ function inFestiveSeason(d = new Date()) {
   return (month === 11 && day >= 15) || (month === 0 && day <= 6);
 }
 
+// Black Friday : du vendredi qui suit le 4e jeudi de novembre
+// (Thanksgiving US) jusqu'au Cyber Monday — 4 jours, chaque année.
+function inBlackFriday(d = new Date()) {
+  if (d.getMonth() !== 10) return false;
+  const y = d.getFullYear();
+  const first = new Date(y, 10, 1);
+  const offset = (4 - first.getDay() + 7) % 7; // 4 = jeudi
+  const thanksgiving = 1 + offset + 21; // 4e jeudi
+  const day = d.getDate();
+  return day >= thanksgiving + 1 && day <= thanksgiving + 4;
+}
+
 // Message commercial selon la date — pensé e-commerce :
 // urgence livraison avant Noël, puis vœux de fin d'année.
 function festiveMessage(d = new Date()): string | null {
@@ -44,12 +56,20 @@ function festiveMessage(d = new Date()): string | null {
   return `✨ Bonne année ${year} — merci pour votre confiance, la boutique est ouverte.`;
 }
 
-// Badge « Idée cadeau » sur les fiches produits — saison uniquement.
+// Badge saisonnier sur les fiches produits : « Black Friday » en
+// novembre, « Idée cadeau » pendant la période de Noël.
 export function GiftBadge() {
-  const [show, setShow] = useState(false);
-  useEffect(() => setShow(inFestiveSeason()), []);
-  if (!show) return null;
-  return (
+  const [mode, setMode] = useState<"bf" | "gift" | null>(null);
+  useEffect(
+    () => setMode(inBlackFriday() ? "bf" : inFestiveSeason() ? "gift" : null),
+    []
+  );
+  if (!mode) return null;
+  return mode === "bf" ? (
+    <Badge className="bg-neutral-950 text-amber-400 hover:bg-neutral-950">
+      ⚡ Black Friday
+    </Badge>
+  ) : (
     <Badge className="bg-red-600 text-white hover:bg-red-600">
       🎁 Idée cadeau
     </Badge>
@@ -99,11 +119,14 @@ export function FestiveDecorations() {
 
   const [message, setMessage] = useState<string | null>(null);
   const [newYear, setNewYear] = useState(false);
+  const [blackFriday, setBlackFriday] = useState(false);
 
   useEffect(() => {
     const reduced = window.matchMedia(
       "(prefers-reduced-motion: reduce)"
     ).matches;
+    const bf = inBlackFriday();
+    setBlackFriday(bf);
     setEnabled(inFestiveSeason() && !reduced);
     setMessage(inFestiveSeason() ? festiveMessage() : null);
     setNewYear(isNewYearPeriod());
@@ -161,6 +184,15 @@ export function FestiveDecorations() {
     []
   );
 
+  // Black Friday : bandeau commercial noir/ambre seul — pas de décos.
+  if (blackFriday && !enabled) {
+    return (
+      <div className="bg-neutral-950 px-4 py-1.5 text-center text-[13px] font-bold tracking-wide text-amber-400">
+        ⚡ BLACK FRIDAY — profitez de nos offres jusqu&apos;à lundi soir !
+      </div>
+    );
+  }
+
   if (!enabled) return null;
 
   return (
@@ -206,7 +238,10 @@ export function FestiveDecorations() {
         aria-hidden
         className="festive-sleigh pointer-events-none fixed left-0 top-[15%] z-[70] text-4xl sm:text-5xl"
       >
-        <span className="festive-sleigh-bob inline-flex items-end gap-0.5">
+        {/* -scale-x-100 : les emojis regardent à gauche nativement —
+            le miroir les oriente dans le sens du vol (gauche → droite),
+            rennes devant et traîneau du Père Noël derrière. */}
+        <span className="festive-sleigh-bob inline-flex -scale-x-100 items-end gap-0.5">
           <span>🦌</span>
           <span>🦌</span>
           <span>🛷</span>
