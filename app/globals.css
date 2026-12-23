@@ -272,6 +272,46 @@
 
 .festive-sleigh-bob {
   animation: sleigh-bob 3s ease-in-out infinite;
+  filter: drop-shadow(0 0 10px rgba(251, 191, 36, 0.55));
+}
+
+/* Traînée dorée derrière le traîneau */
+.festive-sleigh-trail {
+  background: linear-gradient(
+    to left,
+    rgba(251, 191, 36, 0.75),
+    rgba(251, 191, 36, 0.25) 45%,
+    transparent
+  );
+  filter: blur(7px);
+  animation: trail-glow 1.8s ease-in-out infinite;
+}
+
+@keyframes trail-glow {
+  0%,
+  100% {
+    opacity: 0.95;
+  }
+  50% {
+    opacity: 0.5;
+  }
+}
+
+/* Scintillements qui suivent le traîneau */
+.festive-spark {
+  animation: spark-fade 1.6s ease-in-out infinite;
+}
+
+@keyframes spark-fade {
+  0%,
+  100% {
+    opacity: 0;
+    transform: scale(0.5) rotate(0deg);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.1) rotate(20deg);
+  }
 }
 
 /* Feux d'artifice : chaque particule part de son centre vers l'extérieur */

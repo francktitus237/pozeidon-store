@@ -201,16 +201,23 @@ export function FestiveDecorations() {
         </div>
       )}
 
-      {/* Traîneau du Père Noël qui traverse le ciel périodiquement */}
+      {/* Traîneau du Père Noël : traverse le ciel avec traînée dorée */}
       <div
         aria-hidden
-        className="festive-sleigh pointer-events-none fixed left-0 top-[18%] z-[70] text-3xl sm:text-4xl"
+        className="festive-sleigh pointer-events-none fixed left-0 top-[15%] z-[70] text-4xl sm:text-5xl"
       >
-        <span className="festive-sleigh-bob inline-flex items-end gap-0.5">
+        <span className="festive-sleigh-bob relative inline-flex items-end gap-0.5">
+          {/* traînée lumineuse derrière le traîneau */}
+          <span className="festive-sleigh-trail absolute right-full top-1/2 h-12 w-[240px] -translate-y-1/2 rounded-full" />
+          {/* scintillements dans la traînée */}
+          <span className="festive-spark absolute right-full top-0 text-lg" style={{ animationDelay: "0s" }}>✨</span>
+          <span className="festive-spark absolute right-full top-8 text-sm" style={{ animationDelay: "0.6s", right: "130%" }}>✨</span>
+          <span className="festive-spark absolute right-full top-2 text-base" style={{ animationDelay: "1.1s", right: "180%" }}>✨</span>
           <span>🦌</span>
           <span>🦌</span>
           <span>🛷</span>
           <span className="-ml-1">🎅</span>
+          <span className="festive-spark absolute -right-3 -top-3 text-xl" style={{ animationDelay: "0.3s" }}>✨</span>
         </span>
       </div>
 
