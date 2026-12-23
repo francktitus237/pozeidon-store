@@ -10,6 +10,8 @@ import { Badge } from "@/components/ui/badge";
 const FLAKES = 50;
 const BULBS = 28;
 const BULB_COLORS = ["#ef4444", "#facc15", "#22c55e", "#3b82f6", "#ec4899"];
+const FIREWORK_DOTS = 10;
+const FIREWORK_COLORS = ["#fbbf24", "#f59e0b", "#ffffff", "#f472b6"];
 
 function inFestiveSeason(d = new Date()) {
   const month = d.getMonth(); // 0 = janvier, 11 = décembre
@@ -107,6 +109,28 @@ export function FestiveDecorations() {
     setNewYear(isNewYearPeriod());
   }, []);
 
+  // Feux d'artifice : explosions de particules pendant le Nouvel An
+  const [bursts, setBursts] = useState<{ id: number; left: number; top: number }[]>([]);
+  useEffect(() => {
+    if (!enabled || !newYear) return;
+    let id = 0;
+    const spawn = () => {
+      const b = {
+        id: id++,
+        left: 5 + Math.random() * 90,
+        top: 4 + Math.random() * 40,
+      };
+      setBursts((s) => [...s.slice(-5), b]);
+      setTimeout(
+        () => setBursts((s) => s.filter((x) => x.id !== b.id)),
+        1900
+      );
+    };
+    spawn();
+    const t = setInterval(spawn, 4200);
+    return () => clearInterval(t);
+  }, [enabled, newYear]);
+
   const flakes = useMemo(
     () =>
       Array.from({ length: FLAKES }, (_, i) => ({
@@ -189,6 +213,37 @@ export function FestiveDecorations() {
           <span className="-ml-1">🎅</span>
         </span>
       </div>
+
+      {/* Feux d'artifice du Nouvel An : explosions de particules dorées */}
+      {newYear && (
+        <div
+          aria-hidden
+          className="pointer-events-none fixed inset-0 z-[70] overflow-hidden"
+        >
+          {bursts.map((b) => (
+            <div
+              key={b.id}
+              className="absolute"
+              style={{ left: `${b.left}%`, top: `${b.top}%` }}
+            >
+              {Array.from({ length: FIREWORK_DOTS }, (_, d) => (
+                <span
+                  key={d}
+                  className="firework-dot absolute h-1.5 w-1.5 rounded-full"
+                  style={
+                    {
+                      backgroundColor:
+                        FIREWORK_COLORS[b.id % 2 === 0 ? d % 2 : (d % 2) + 2],
+                      color: FIREWORK_COLORS[d % FIREWORK_COLORS.length],
+                      "--angle": `${d * (360 / FIREWORK_DOTS)}deg`,
+                    } as React.CSSProperties
+                  }
+                />
+              ))}
+            </div>
+          ))}
+        </div>
+      )}
 
       {/* Neige en surcouche non interactive */}
       <div
