@@ -309,6 +309,15 @@
   }
 }
 
+/* Les champs dans des conteneurs flex/grid peuvent rétrécir —
+   sinon un input impose sa largeur intrinsèque et pousse la page
+   hors de l'écran sur mobile (prix invisibles au checkout). */
+input,
+select,
+textarea {
+  min-width: 0;
+}
+
 /* ── Plein écran ──────────────────────────────────────────────
    Tailwind limite .container à 1536px max, ce qui crée des marges
    sur les écrans larges. On désactive cette limite pour que le

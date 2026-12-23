@@ -378,7 +378,7 @@ export function CheckoutForm({
               value={promoInput}
               onChange={(e) => setPromoInput(e.target.value.toUpperCase())}
               placeholder="EX : BIENVENUE10"
-              className={`${inputCls} flex-1 uppercase`}
+              className={`${inputCls} min-w-0 flex-1 uppercase`}
               disabled={!!promo}
             />
             {promo ? (
