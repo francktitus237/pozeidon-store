@@ -41,6 +41,28 @@ export const db = (pgDb ??
   typeof pgSchema
 >;
 
+// Réessaie une requête DB : après un redéploiement la connexion Postgres
+// est froide (~1 s). Sans retry, l'erreur était avalée dans les requêtes
+// cachées (unstable_cache) et le résultat VIDE restait en cache 60 s —
+// le site affichait des données vides jusqu'au rechargement.
+export async function withRetry<T>(
+  fn: () => Promise<T>,
+  attempts = 3
+): Promise<T> {
+  let lastErr: unknown;
+  for (let i = 0; i < attempts; i++) {
+    try {
+      return await fn();
+    } catch (err) {
+      lastErr = err;
+      if (i < attempts - 1) {
+        await new Promise((r) => setTimeout(r, 300 * (i + 1)));
+      }
+    }
+  }
+  throw lastErr;
+}
+
 // Filet de sécurité : certaines erreurs réseau (ECONNRESET) proviennent d'une
 // connexion fermée par un proxy ou PostgreSQL en idle. On les logue sans tuer
 // le processus, pour que le site reste stable.

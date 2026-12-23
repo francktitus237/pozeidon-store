@@ -1,4 +1,4 @@
-import { db } from "@/lib/db";
+import { db, withRetry } from "@/lib/db";
 import { settings } from "@/lib/db/schema";
 import { eq } from "drizzle-orm";
 import { unstable_cache } from "next/cache";
@@ -8,14 +8,12 @@ import { CONTACT } from "@/lib/constants";
 // Invalidée par revalidateTag("settings") dans les actions admin.
 const getSettingRow = unstable_cache(
   async (key: string): Promise<string | null> => {
-    try {
-      const row = await db.query.settings.findFirst({
+    const row = await withRetry(() =>
+      db.query.settings.findFirst({
         where: eq(settings.key, key),
-      });
-      return row?.value ?? null;
-    } catch {
-      return null;
-    }
+      })
+    );
+    return row?.value ?? null;
   },
   ["setting-row"],
   { tags: ["settings"], revalidate: 60 }

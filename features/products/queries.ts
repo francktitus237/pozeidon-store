@@ -2,7 +2,7 @@
 // Les résultats sont mis en cache (unstable_cache) pour des navigations
 // instantanées ; les actions admin invalident via revalidateTag().
 
-import { db } from "@/lib/db";
+import { db, withRetry } from "@/lib/db";
 import { categories, orders, products } from "@/lib/db/schema";
 import { eq } from "drizzle-orm";
 import { unstable_cache } from "next/cache";
@@ -31,12 +31,8 @@ function toProduct(row: typeof products.$inferSelect): Product {
 
 const getProductsCached = unstable_cache(
   async (): Promise<Product[]> => {
-    try {
-      const rows = await db.select().from(products);
-      return rows.map(toProduct);
-    } catch {
-      return [];
-    }
+    const rows = await withRetry(() => db.select().from(products));
+    return rows.map(toProduct);
   },
   ["products-all"],
   { tags: ["products"], revalidate: 60 }
@@ -58,23 +54,19 @@ export async function getFlashProducts(): Promise<Product[]> {
 // commande (createOrder revalide ce tag).
 const getSalesRankingCached = unstable_cache(
   async (): Promise<{ productId: string; sold: number }[]> => {
-    try {
-      const rows = await db
-        .select({ items: orders.items, status: orders.status })
-        .from(orders);
-      const count = new Map<string, number>();
-      for (const o of rows) {
-        if (o.status === "cancelled") continue;
-        for (const i of o.items as { productId: string; quantity: number }[]) {
-          count.set(i.productId, (count.get(i.productId) ?? 0) + i.quantity);
-        }
+    const rows = await withRetry(() =>
+      db.select({ items: orders.items, status: orders.status }).from(orders)
+    );
+    const count = new Map<string, number>();
+    for (const o of rows) {
+      if (o.status === "cancelled") continue;
+      for (const i of o.items as { productId: string; quantity: number }[]) {
+        count.set(i.productId, (count.get(i.productId) ?? 0) + i.quantity);
       }
-      return [...count.entries()]
-        .sort((a, b) => b[1] - a[1])
-        .map(([productId, sold]) => ({ productId, sold }));
-    } catch {
-      return [];
     }
+    return [...count.entries()]
+      .sort((a, b) => b[1] - a[1])
+      .map(([productId, sold]) => ({ productId, sold }));
   },
   ["sales-ranking"],
   { tags: ["products"], revalidate: 60 }
@@ -101,17 +93,11 @@ export async function getPopularIds(limit = 8): Promise<Set<string>> {
 
 const getProductBySlugCached = unstable_cache(
   async (slug: string): Promise<Product | null> => {
-    try {
-      const [row] = await db
-        .select()
-        .from(products)
-        .where(eq(products.slug, slug));
-      if (row) return toProduct(row);
-      return null;
-    } catch (err) {
-      console.error("[products] getProductBySlug failed:", err);
-      return null;
-    }
+    const [row] = await withRetry(() =>
+      db.select().from(products).where(eq(products.slug, slug))
+    );
+    if (row) return toProduct(row);
+    return null;
   },
   ["product-by-slug"],
   { tags: ["products"], revalidate: 60 }
@@ -146,7 +132,7 @@ const getCategoriesCached = unstable_cache(
     { slug: string; name: string; image?: string | null }[]
   > => {
     try {
-      const rows = await db.select().from(categories);
+      const rows = await withRetry(() => db.select().from(categories));
       if (rows.length === 0) return [...CATEGORIES];
       return sortCategories(rows);
     } catch {
