@@ -1,19 +1,35 @@
-// Emails transactionnels via l'API REST Resend — simple fetch, pas de SDK.
-// Gratuit jusqu'à 100 emails/jour. Ne doit jamais faire échouer la
-// création de commande : erreurs loguées seulement.
+// Emails transactionnels — deux transports, jamais bloquants.
+// 1) SMTP (Gmail ou autre) si identifiants configurés dans Réglages.
+// 2) Resend (API REST) si une clé est configurée.
+// Erreurs loguées seulement : un email ne doit jamais faire échouer
+// une commande ou une action admin.
 
+import nodemailer from "nodemailer";
 import { formatPrice, SITE_NAME } from "@/lib/constants";
-import { getEmailConfig } from "@/lib/settings";
+import { getEmailConfig, type EmailConfig } from "@/lib/settings";
 import { getBaseUrl } from "@/lib/site";
 
-// Envoi Resend — renvoie false si désactivé ou en échec (jamais bloquant).
-async function send(to: string, subject: string, html: string) {
-  const cfg = await getEmailConfig();
-  if (!cfg.orderConfirmationEnabled || !cfg.resendApiKey) return false;
-  return resend(cfg.resendApiKey, cfg.fromEmail, to, subject, html);
+// SMTP si identifiants renseignés, sinon Resend si clé présente.
+async function deliver(
+  cfg: EmailConfig,
+  to: string,
+  subject: string,
+  html: string
+) {
+  if (cfg.smtpUser && cfg.smtpPass) return smtp(cfg, to, subject, html);
+  if (cfg.resendApiKey)
+    return resend(cfg.resendApiKey, cfg.fromEmail, to, subject, html);
+  return false;
 }
 
-// Envoi marketing (newsletter, alertes stock) : dépend de la clé seule,
+// Envoi lié aux commandes : dépend de l'interrupteur admin.
+async function send(to: string, subject: string, html: string) {
+  const cfg = await getEmailConfig();
+  if (!cfg.orderConfirmationEnabled) return false;
+  return deliver(cfg, to, subject, html);
+}
+
+// Envoi marketing (newsletter, alertes stock) : dépend du transport seul,
 // pas de l'interrupteur des emails de commande.
 export async function sendMarketing(
   to: string,
@@ -22,9 +38,30 @@ export async function sendMarketing(
 ) {
   try {
     const cfg = await getEmailConfig();
-    if (!cfg.resendApiKey) return false;
-    return await resend(cfg.resendApiKey, cfg.fromEmail, to, subject, html);
+    return await deliver(cfg, to, subject, html);
   } catch {
+    return false;
+  }
+}
+
+async function smtp(cfg: EmailConfig, to: string, subject: string, html: string) {
+  try {
+    const transport = nodemailer.createTransport({
+      host: cfg.smtpHost,
+      port: cfg.smtpPort,
+      secure: cfg.smtpPort === 465,
+      auth: { user: cfg.smtpUser, pass: cfg.smtpPass },
+    });
+    await transport.sendMail({
+      // Gmail impose l'expéditeur = compte authentifié.
+      from: `${SITE_NAME} <${cfg.smtpUser}>`,
+      to,
+      subject,
+      html,
+    });
+    return true;
+  } catch (err) {
+    console.error("[email] smtp error", err);
     return false;
   }
 }
@@ -56,12 +93,47 @@ async function resend(
   return true;
 }
 
+// Gabarit responsive — tableau 600px (standard email), carte blanche
+// sur fond gris, en-tête navy + pied de page avec contacts.
 export function shell(inner: string) {
-  return `
-    <div style="font-family:Arial,sans-serif;max-width:560px;margin:0 auto;color:#1B1F5C">
-      ${inner}
-      <p style="font-size:12px;color:#888">— ${SITE_NAME}</p>
-    </div>`;
+  const base = getBaseUrl();
+  return `<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>${SITE_NAME}</title>
+</head>
+<body style="margin:0;padding:0;background:#f1f5f9;-webkit-text-size-adjust:100%">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f1f5f9">
+<tr><td align="center" style="padding:24px 12px">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;background:#ffffff;border-radius:12px;overflow:hidden;box-shadow:0 2px 8px rgba(27,31,92,.08)">
+
+  <tr><td style="background:#1B1F5C;padding:20px 28px">
+    <p style="margin:0;font-family:Arial,sans-serif;font-size:18px;font-weight:bold;color:#ffffff;letter-spacing:.5px">🔱 ${SITE_NAME}</p>
+    <p style="margin:4px 0 0;font-family:Arial,sans-serif;font-size:12px;color:#93c5fd">High-Tech &amp; Internet Starlink — Cameroun</p>
+  </td></tr>
+
+  <tr><td style="padding:28px;font-family:Arial,sans-serif;font-size:15px;line-height:1.6;color:#1f2937">
+    ${inner}
+  </td></tr>
+
+  <tr><td style="background:#f8fafc;border-top:1px solid #e2e8f0;padding:18px 28px">
+    <p style="margin:0;font-family:Arial,sans-serif;font-size:12px;color:#64748b;text-align:center">
+      ${SITE_NAME} · Douala, Cameroun<br>
+      <a href="${base}" style="color:#0284c7;text-decoration:none">${base.replace(/^https?:\/\//, "")}</a>
+      · <a href="${base}/contact" style="color:#0284c7;text-decoration:none">Nous contacter</a>
+    </p>
+    <p style="margin:10px 0 0;font-family:Arial,sans-serif;font-size:10px;color:#94a3b8;text-align:center">
+      Starlink® est une marque déposée de SpaceX. ${SITE_NAME} est un revendeur indépendant.
+    </p>
+  </td></tr>
+
+</table>
+</td></tr>
+</table>
+</body>
+</html>`;
 }
 
 export interface OrderEmailPayload {
@@ -82,21 +154,22 @@ export async function sendOrderConfirmationEmail(order: OrderEmailPayload) {
     const itemRows = order.items
       .map(
         (i) =>
-          `<tr><td style="padding:6px 12px;border-bottom:1px solid #eee">${i.name} × ${i.quantity}</td>` +
-          `<td style="padding:6px 12px;border-bottom:1px solid #eee;text-align:right">${formatPrice(i.price * i.quantity)}</td></tr>`
+          `<tr><td style="padding:8px 0;border-bottom:1px solid #eee;font-size:14px">${i.name} × ${i.quantity}</td>` +
+          `<td style="padding:8px 0;border-bottom:1px solid #eee;text-align:right;font-size:14px;white-space:nowrap">${formatPrice(i.price * i.quantity)}</td></tr>`
       )
       .join("");
 
     const html = shell(`
-        <h1 style="font-size:20px">Merci pour votre commande, ${order.customerName.split(" ")[0]} !</h1>
-        <p>Votre commande <strong>${order.number}</strong> a bien été enregistrée.
+        <h1 style="margin:0 0 12px;font-size:20px;color:#1B1F5C">Merci pour votre commande, ${order.customerName.split(" ")[0]} !</h1>
+        <p style="margin:0 0 16px">Votre commande <strong>${order.number}</strong> a bien été enregistrée.
         ${SITE_NAME} vous contactera pour la livraison à <strong>${order.district}, ${order.city}</strong>.</p>
-        <table style="width:100%;border-collapse:collapse;font-size:14px">${itemRows}</table>
-        <p style="font-size:14px">Livraison : ${order.deliveryFee === 0 ? "gratuite" : formatPrice(order.deliveryFee)}<br/>
-        <strong>Total : ${formatPrice(order.total)}</strong><br/>Paiement : ${order.paymentLabel}</p>
-        <p style="font-size:13px">Suivez votre commande ici :
-          <a href="${base}/compte" style="color:#0284c7">${base}/compte</a>
-          (numéro ${order.number} + votre numéro de téléphone).</p>`);
+        <table style="width:100%;border-collapse:collapse">${itemRows}</table>
+        <p style="margin:16px 0 0;font-size:14px">Livraison : ${order.deliveryFee === 0 ? "gratuite" : formatPrice(order.deliveryFee)}<br/>
+        <strong style="font-size:16px">Total : ${formatPrice(order.total)}</strong><br/>Paiement : ${order.paymentLabel}</p>
+        <p style="margin:20px 0 0;text-align:center">
+          <a href="${base}/compte" style="display:inline-block;background:#1B1F5C;color:#ffffff;padding:12px 28px;border-radius:8px;text-decoration:none;font-weight:bold;font-size:14px">Suivre ma commande</a>
+        </p>
+        <p style="margin:16px 0 0;font-size:12px;color:#64748b;text-align:center">Numéro ${order.number} + votre numéro de téléphone.</p>`);
 
     await send(
       order.email,
@@ -146,12 +219,13 @@ export async function sendOrderStatusEmail(
   try {
     const base = getBaseUrl();
     const html = shell(`
-        <h1 style="font-size:20px">Bonjour ${order.customerName.split(" ")[0]},</h1>
-        <p>Votre commande <strong>${order.number}</strong> ${tpl.line}</p>
-        <p style="font-size:14px">Total : <strong>${formatPrice(order.total)}</strong> · Paiement : ${order.paymentLabel} · Livraison : ${order.city}</p>
-        <p style="font-size:13px">Suivez votre commande ici :
-          <a href="${base}/compte" style="color:#0284c7">${base}/compte</a>
-          (numéro ${order.number} + votre numéro de téléphone).</p>`);
+        <h1 style="margin:0 0 12px;font-size:20px;color:#1B1F5C">Bonjour ${order.customerName.split(" ")[0]},</h1>
+        <p style="margin:0 0 16px">Votre commande <strong>${order.number}</strong> ${tpl.line}</p>
+        <p style="margin:0 0 16px;font-size:14px">Total : <strong>${formatPrice(order.total)}</strong> · Paiement : ${order.paymentLabel} · Livraison : ${order.city}</p>
+        <p style="margin:20px 0 0;text-align:center">
+          <a href="${base}/compte" style="display:inline-block;background:#1B1F5C;color:#ffffff;padding:12px 28px;border-radius:8px;text-decoration:none;font-weight:bold;font-size:14px">Suivre ma commande</a>
+        </p>
+        <p style="margin:16px 0 0;font-size:12px;color:#64748b;text-align:center">Numéro ${order.number} + votre numéro de téléphone.</p>`);
 
     await send(
       order.email,

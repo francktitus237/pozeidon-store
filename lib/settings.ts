@@ -425,19 +425,29 @@ export async function getTariffs(): Promise<TariffsConfig> {
 }
 
 // ── Emails transactionnels (éditable dans Réglages) ──
-// Resend — gratuit jusqu'à 100 emails/jour. L'adresse d'expédition doit
-// être vérifiée sur resend.com (domaine vérifié) ou "onboarding@resend.dev"
-// pour les tests (envoi uniquement vers l'email du compte Resend).
+// Deux transports possibles, SMTP d'abord si configuré :
+// • Gmail SMTP — compte + mot de passe d'application (myaccount.google.com
+//   → Sécurité → Mots de passe des applications, 2FA requis).
+// • Resend — clé API gratuite (100 emails/jour), expéditeur vérifié sur
+//   resend.com ou "onboarding@resend.dev" pour les tests.
 
 export interface EmailConfig {
   resendApiKey: string;
   fromEmail: string;
+  smtpHost: string;
+  smtpPort: number;
+  smtpUser: string;
+  smtpPass: string;
   orderConfirmationEnabled: boolean;
 }
 
 const DEFAULT_EMAIL: EmailConfig = {
   resendApiKey: "",
   fromEmail: "onboarding@resend.dev",
+  smtpHost: "smtp.gmail.com",
+  smtpPort: 465,
+  smtpUser: "",
+  smtpPass: "",
   orderConfirmationEnabled: false,
 };
 

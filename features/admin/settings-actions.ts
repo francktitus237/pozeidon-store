@@ -175,6 +175,10 @@ export async function updateEmailConfig(data: EmailConfig) {
     resendApiKey: data.resendApiKey.trim(),
     fromEmail:
       data.fromEmail.trim() || "onboarding@resend.dev",
+    smtpHost: data.smtpHost.trim() || "smtp.gmail.com",
+    smtpPort: Number(data.smtpPort) || 465,
+    smtpUser: data.smtpUser.trim(),
+    smtpPass: data.smtpPass.trim(),
     orderConfirmationEnabled: !!data.orderConfirmationEnabled,
   };
 

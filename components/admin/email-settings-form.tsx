@@ -17,6 +17,10 @@ export function EmailSettingsForm({ config }: { config: EmailConfig }) {
       await updateEmailConfig({
         resendApiKey: String(d.get("resendApiKey") ?? ""),
         fromEmail: String(d.get("fromEmail") ?? ""),
+        smtpHost: String(d.get("smtpHost") ?? ""),
+        smtpPort: Number(d.get("smtpPort")) || 465,
+        smtpUser: String(d.get("smtpUser") ?? ""),
+        smtpPass: String(d.get("smtpPass") ?? ""),
         orderConfirmationEnabled: d.get("enabled") === "on",
       });
       setSaved(true);
@@ -26,10 +30,73 @@ export function EmailSettingsForm({ config }: { config: EmailConfig }) {
 
   return (
     <form onSubmit={onSubmit} className="flex flex-col gap-4">
+      <div className="rounded-lg border bg-sky-50/60 p-4">
+        <p className="mb-3 text-sm font-medium text-navy-900">
+          Envoi via Gmail (recommandé)
+        </p>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <div className="flex flex-col gap-1.5">
+            <label htmlFor="e-smtp-user" className="text-sm font-medium">
+              Adresse Gmail
+            </label>
+            <Input
+              id="e-smtp-user"
+              name="smtpUser"
+              type="email"
+              defaultValue={config.smtpUser}
+              placeholder="votre@gmail.com"
+              autoComplete="off"
+            />
+          </div>
+          <div className="flex flex-col gap-1.5">
+            <label htmlFor="e-smtp-pass" className="text-sm font-medium">
+              Mot de passe d&apos;application
+            </label>
+            <Input
+              id="e-smtp-pass"
+              name="smtpPass"
+              type="password"
+              defaultValue={config.smtpPass}
+              placeholder="xxxx xxxx xxxx xxxx"
+              autoComplete="off"
+            />
+          </div>
+          <div className="flex flex-col gap-1.5">
+            <label htmlFor="e-smtp-host" className="text-sm font-medium">
+              Serveur SMTP
+            </label>
+            <Input
+              id="e-smtp-host"
+              name="smtpHost"
+              defaultValue={config.smtpHost}
+              placeholder="smtp.gmail.com"
+            />
+          </div>
+          <div className="flex flex-col gap-1.5">
+            <label htmlFor="e-smtp-port" className="text-sm font-medium">
+              Port
+            </label>
+            <Input
+              id="e-smtp-port"
+              name="smtpPort"
+              type="number"
+              defaultValue={config.smtpPort}
+              placeholder="465"
+            />
+          </div>
+        </div>
+        <p className="mt-2 text-xs text-muted-foreground">
+          Le mot de passe d&apos;application se crée sur
+          myaccount.google.com → Sécurité → Mots de passe des applications
+          (validation en 2 étapes requise). Ce n&apos;est PAS votre mot de
+          passe Gmail habituel.
+        </p>
+      </div>
+
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="flex flex-col gap-1.5">
           <label htmlFor="e-key" className="text-sm font-medium">
-            Clé API Resend
+            Clé API Resend <span className="font-normal text-muted-foreground">(alternative)</span>
           </label>
           <Input
             id="e-key"
