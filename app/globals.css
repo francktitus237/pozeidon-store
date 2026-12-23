@@ -318,6 +318,12 @@ textarea {
   min-width: 0;
 }
 
+/* Aucun élément ne peut pousser la page hors de l'écran en largeur.
+   `clip` (et non `hidden`) préserve position:sticky du header. */
+html {
+  overflow-x: clip;
+}
+
 /* ── Plein écran ──────────────────────────────────────────────
    Tailwind limite .container à 1536px max, ce qui crée des marges
    sur les écrans larges. On désactive cette limite pour que le
