@@ -76,10 +76,14 @@ export function GiftBadge() {
   );
 }
 
-// Chapeau de Noël posé sur le logo — affiché uniquement en saison.
+// Chapeau de Noël posé sur le logo — saison Noël uniquement
+// (retiré dès le 26/12 : les vœux du Nouvel An restent sobres).
 export function SantaHat() {
   const [show, setShow] = useState(false);
-  useEffect(() => setShow(inFestiveSeason()), []);
+  useEffect(
+    () => setShow(inFestiveSeason() && !isNewYearPeriod()),
+    []
+  );
   if (!show) return null;
   return (
     <span
@@ -233,7 +237,9 @@ export function FestiveDecorations() {
         </div>
       )}
 
-      {/* Traîneau du Père Noël : traverse le ciel avec traînée dorée */}
+      {/* Traîneau du Père Noël : saison de Noël uniquement —
+          le Père Noël rentre chez lui le 26/12, place aux feux d'artifice */}
+      {!newYear && (
       <div
         aria-hidden
         className="festive-sleigh pointer-events-none fixed left-0 top-[15%] z-[70] text-4xl sm:text-5xl"
@@ -248,6 +254,7 @@ export function FestiveDecorations() {
           <span className="-ml-1">🎅</span>
         </span>
       </div>
+      )}
 
       {/* Feux d'artifice du Nouvel An : explosions de particules dorées */}
       {newYear && (
