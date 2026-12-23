@@ -84,10 +84,19 @@ export function SantaHat() {
   );
 }
 
+// Période « Nouvel An » : du 26/12 au 6/01 — style vœux élégant
+// (navy + doré) au lieu du bandeau commercial de Noël.
+function isNewYearPeriod(d = new Date()) {
+  const m = d.getMonth();
+  const day = d.getDate();
+  return (m === 11 && day >= 26) || (m === 0 && day <= 6);
+}
+
 export function FestiveDecorations() {
   const [enabled, setEnabled] = useState(false);
 
   const [message, setMessage] = useState<string | null>(null);
+  const [newYear, setNewYear] = useState(false);
 
   useEffect(() => {
     const reduced = window.matchMedia(
@@ -95,6 +104,7 @@ export function FestiveDecorations() {
     ).matches;
     setEnabled(inFestiveSeason() && !reduced);
     setMessage(inFestiveSeason() ? festiveMessage() : null);
+    setNewYear(isNewYearPeriod());
   }, []);
 
   const flakes = useMemo(
@@ -154,9 +164,15 @@ export function FestiveDecorations() {
         ))}
       </div>
 
-      {/* Message festif commercial (livraison Noël, vœux) */}
+      {/* Message festif : doré commercial avant Noël, navy+doré élégant pour le Nouvel An */}
       {message && (
-        <div className="bg-cta-500 px-4 py-1.5 text-center text-[13px] font-semibold text-navy-900">
+        <div
+          className={
+            newYear
+              ? "bg-navy-900 px-4 py-1.5 text-center text-[13px] font-semibold tracking-wide text-amber-300"
+              : "bg-cta-500 px-4 py-1.5 text-center text-[13px] font-semibold text-navy-900"
+          }
+        >
           {message}
         </div>
       )}
