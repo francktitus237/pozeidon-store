@@ -207,8 +207,8 @@ export function FestiveDecorations() {
         className="festive-sleigh pointer-events-none fixed left-0 top-[15%] z-[70] text-4xl sm:text-5xl"
       >
         <span className="festive-sleigh-bob relative inline-flex items-end gap-0.5">
-          {/* traînée lumineuse derrière le traîneau */}
-          <span className="festive-sleigh-trail absolute right-full top-1/2 h-12 w-[240px] -translate-y-1/2 rounded-full" />
+          {/* traînée lumineuse derrière le traîneau (plus courte sur mobile) */}
+          <span className="festive-sleigh-trail absolute right-full top-1/2 h-12 w-28 -translate-y-1/2 rounded-full sm:w-[240px]" />
           {/* scintillements dans la traînée */}
           <span className="festive-spark absolute right-full top-0 text-lg" style={{ animationDelay: "0s" }}>✨</span>
           <span className="festive-spark absolute right-full top-8 text-sm" style={{ animationDelay: "0.6s", right: "130%" }}>✨</span>
