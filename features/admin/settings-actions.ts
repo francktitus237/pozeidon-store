@@ -179,7 +179,7 @@ export async function updateEmailConfig(data: EmailConfig) {
     smtpHost: data.smtpHost.trim() || "smtp.gmail.com",
     smtpPort: Number(data.smtpPort) || 465,
     smtpUser: data.smtpUser.trim(),
-    smtpPass: data.smtpPass.trim(),
+    smtpPass: data.smtpPass.trim().replace(/\s+/g, ""),
     orderConfirmationEnabled: !!data.orderConfirmationEnabled,
   };
 
@@ -213,17 +213,17 @@ export async function sendTestEmail(to: string) {
     return { ok: false, error: "Adresse invalide" };
   }
 
-  const { sendMarketing, shell } = await import("@/lib/email");
+  const { deliverVerbose, shell } = await import("@/lib/email");
+  const { getEmailConfig } = await import("@/lib/settings");
+  const cfg = await getEmailConfig();
   const html = shell(`
     <h1 style="margin:0 0 12px;font-size:20px;color:#1B1F5C">Test réussi ✅</h1>
     <p style="margin:0">Si vous lisez cet email, l'envoi depuis la boutique
     est correctement configuré. Les confirmations de commande, la newsletter
     et les alertes stock utiliseront ce gabarit.</p>`);
 
-  const ok = await sendMarketing(email, `Email de test — ${SITE_NAME}`, html);
-  return ok
-    ? { ok: true }
-    : { ok: false, error: "Échec — vérifiez les identifiants SMTP / clé Resend" };
+  const r = await deliverVerbose(cfg, email, `Email de test — ${SITE_NAME}`, html);
+  return r.ok ? { ok: true } : { ok: false, error: r.error ?? "Échec d'envoi" };
 }
 
 export async function updateAiConfig(data: AiConfig) {

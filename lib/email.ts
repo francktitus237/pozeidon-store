@@ -15,11 +15,23 @@ async function deliver(
   to: string,
   subject: string,
   html: string
-) {
+): Promise<boolean> {
+  const r = await deliverVerbose(cfg, to, subject, html);
+  return r.ok;
+}
+
+// Même envoi mais avec le détail de l'erreur — utilisé par le bouton
+// « Envoyer un test » des Réglages pour diagnostiquer un échec.
+export async function deliverVerbose(
+  cfg: EmailConfig,
+  to: string,
+  subject: string,
+  html: string
+): Promise<{ ok: boolean; error?: string }> {
   if (cfg.smtpUser && cfg.smtpPass) return smtp(cfg, to, subject, html);
   if (cfg.resendApiKey)
     return resend(cfg.resendApiKey, cfg.fromEmail, to, subject, html);
-  return false;
+  return { ok: false, error: "Aucun transport configuré (ni SMTP ni Resend)" };
 }
 
 // Envoi lié aux commandes : dépend de l'interrupteur admin.
@@ -44,13 +56,23 @@ export async function sendMarketing(
   }
 }
 
-async function smtp(cfg: EmailConfig, to: string, subject: string, html: string) {
+async function smtp(
+  cfg: EmailConfig,
+  to: string,
+  subject: string,
+  html: string
+): Promise<{ ok: boolean; error?: string }> {
   try {
     const transport = nodemailer.createTransport({
       host: cfg.smtpHost,
       port: cfg.smtpPort,
       secure: cfg.smtpPort === 465,
-      auth: { user: cfg.smtpUser, pass: cfg.smtpPass },
+      auth: {
+        user: cfg.smtpUser,
+        // Gmail affiche le mot de passe d'application avec des espaces —
+        // les supprimer évite tout échec de copier-coller.
+        pass: cfg.smtpPass.replace(/\s+/g, ""),
+      },
     });
     await transport.sendMail({
       // Gmail impose l'expéditeur = compte authentifié.
@@ -59,10 +81,10 @@ async function smtp(cfg: EmailConfig, to: string, subject: string, html: string)
       subject,
       html,
     });
-    return true;
+    return { ok: true };
   } catch (err) {
     console.error("[email] smtp error", err);
-    return false;
+    return { ok: false, error: `SMTP ${cfg.smtpHost}:${cfg.smtpPort} — ${err instanceof Error ? err.message : String(err)}` };
   }
 }
 
@@ -87,10 +109,11 @@ async function resend(
     }),
   });
   if (!res.ok) {
-    console.error("[email] resend error", res.status, await res.text());
-    return false;
+    const body = await res.text();
+    console.error("[email] resend error", res.status, body);
+    return { ok: false, error: `Resend ${res.status} — ${body.slice(0, 200)}` };
   }
-  return true;
+  return { ok: true };
 }
 
 // Gabarit responsive — tableau 600px (standard email), carte blanche
