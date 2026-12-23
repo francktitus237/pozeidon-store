@@ -1,6 +1,7 @@
 "use server";
 
 import { auth } from "@/auth";
+import { SITE_NAME } from "@/lib/constants";
 import { db } from "@/lib/db";
 import { settings } from "@/lib/db/schema";
 import { revalidatePath, revalidateTag } from "next/cache";
@@ -199,6 +200,30 @@ export async function updateEmailConfig(data: EmailConfig) {
 
   revalidateTag("settings", "max");
   revalidatePath("/gestion/reglages");
+}
+
+// Envoie un email de test via le transport configuré — vérifie que
+// tout fonctionne (SMTP Gmail ou Resend) sans passer une commande.
+export async function sendTestEmail(to: string) {
+  const session = await auth();
+  if (!session) throw new Error("Non authentifié");
+
+  const email = to.trim();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    return { ok: false, error: "Adresse invalide" };
+  }
+
+  const { sendMarketing, shell } = await import("@/lib/email");
+  const html = shell(`
+    <h1 style="margin:0 0 12px;font-size:20px;color:#1B1F5C">Test réussi ✅</h1>
+    <p style="margin:0">Si vous lisez cet email, l'envoi depuis la boutique
+    est correctement configuré. Les confirmations de commande, la newsletter
+    et les alertes stock utiliseront ce gabarit.</p>`);
+
+  const ok = await sendMarketing(email, `Email de test — ${SITE_NAME}`, html);
+  return ok
+    ? { ok: true }
+    : { ok: false, error: "Échec — vérifiez les identifiants SMTP / clé Resend" };
 }
 
 export async function updateAiConfig(data: AiConfig) {

@@ -3,12 +3,26 @@
 import { useTransition, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { updateEmailConfig } from "@/features/admin/settings-actions";
+import {
+  sendTestEmail,
+  updateEmailConfig,
+} from "@/features/admin/settings-actions";
 import type { EmailConfig } from "@/lib/settings";
 
 export function EmailSettingsForm({ config }: { config: EmailConfig }) {
   const [pending, startTransition] = useTransition();
   const [saved, setSaved] = useState(false);
+  const [testTo, setTestTo] = useState(config.smtpUser);
+  const [testResult, setTestResult] = useState<string | null>(null);
+
+  function sendTest() {
+    startTransition(async () => {
+      const r = await sendTestEmail(testTo);
+      setTestResult(
+        r.ok ? "Email de test envoyé — vérifiez la boîte (et les spams)." : r.error ?? "Échec"
+      );
+    });
+  }
 
   function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -132,7 +146,7 @@ export function EmailSettingsForm({ config }: { config: EmailConfig }) {
         a renseigné un email)
       </label>
 
-      <div>
+      <div className="flex flex-wrap items-center gap-3">
         <Button
           type="submit"
           disabled={pending}
@@ -140,6 +154,32 @@ export function EmailSettingsForm({ config }: { config: EmailConfig }) {
         >
           {pending ? "Enregistrement…" : saved ? "Enregistré ✓" : "Enregistrer"}
         </Button>
+      </div>
+
+      <div className="flex flex-wrap items-end gap-3 border-t pt-4">
+        <div className="flex min-w-52 flex-1 flex-col gap-1.5">
+          <label htmlFor="e-test" className="text-sm font-medium">
+            Tester l&apos;envoi
+          </label>
+          <Input
+            id="e-test"
+            type="email"
+            value={testTo}
+            onChange={(e) => setTestTo(e.target.value)}
+            placeholder="destinataire@email.com"
+          />
+        </div>
+        <Button
+          type="button"
+          variant="outline"
+          disabled={pending || !testTo}
+          onClick={sendTest}
+        >
+          {pending ? "Envoi…" : "Envoyer un test"}
+        </Button>
+        {testResult && (
+          <p className="w-full text-sm text-muted-foreground">{testResult}</p>
+        )}
       </div>
     </form>
   );
