@@ -452,13 +452,29 @@ const DEFAULT_EMAIL: EmailConfig = {
 };
 
 export async function getEmailConfig(): Promise<EmailConfig> {
+  // Les variables d'env (Dokploy) complètent la config en base :
+  // pratique pour les secrets SMTP — rien à saisir dans l'admin.
+  const envPort = Number(process.env.SMTP_PORT);
+  const env: Partial<EmailConfig> = {
+    ...(process.env.SMTP_HOST?.trim() && {
+      smtpHost: process.env.SMTP_HOST.trim(),
+    }),
+    ...(envPort > 0 && { smtpPort: envPort }),
+    ...(process.env.SMTP_USER?.trim() && {
+      smtpUser: process.env.SMTP_USER.trim(),
+    }),
+    ...(process.env.SMTP_PASS?.trim() && {
+      smtpPass: process.env.SMTP_PASS.trim(),
+    }),
+  };
   try {
     const value = await getSettingRow("email");
-    if (!value) return DEFAULT_EMAIL;
-    const parsed = JSON.parse(value) as Partial<EmailConfig>;
-    return { ...DEFAULT_EMAIL, ...parsed };
+    const parsed = value
+      ? (JSON.parse(value) as Partial<EmailConfig>)
+      : {};
+    return { ...DEFAULT_EMAIL, ...parsed, ...env };
   } catch {
-    return DEFAULT_EMAIL;
+    return { ...DEFAULT_EMAIL, ...env };
   }
 }
 
