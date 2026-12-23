@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useLayoutEffect, useRef } from "react";
 
 interface Props {
   children: React.ReactNode;
@@ -11,19 +11,21 @@ interface Props {
 
 /**
  * Animation d'apparition au scroll (IntersectionObserver).
- * Le contenu reste visible sans JS (opacity gérée côté client).
+ * Le contenu est TOUJOURS visible dans le HTML (SSR) — la classe qui
+ * cache + révèle n'est ajoutée que côté client. Sans JS ou avec un JS
+ * lent, la page s'affiche immédiatement au lieu de rester blanche.
  */
 export function Reveal({ children, delay = 0, className }: Props) {
   const ref = useRef<HTMLDivElement>(null);
-  const [visible, setVisible] = useState(false);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const el = ref.current;
     if (!el) return;
+    el.classList.add("reveal-init");
     const io = new IntersectionObserver(
       (entries) => {
         if (entries[0].isIntersecting) {
-          setVisible(true);
+          el.classList.add("reveal-in");
           io.disconnect();
         }
       },
@@ -36,9 +38,7 @@ export function Reveal({ children, delay = 0, className }: Props) {
   return (
     <div
       ref={ref}
-      className={`${className ?? ""} transition-all duration-700 ease-out ${
-        visible ? "translate-y-0 opacity-100" : "translate-y-6 opacity-0"
-      }`}
+      className={`reveal ${className ?? ""}`}
       style={{ transitionDelay: `${delay}ms` }}
     >
       {children}
