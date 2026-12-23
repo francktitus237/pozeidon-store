@@ -243,10 +243,44 @@
   animation: twinkle 1.6s ease-in-out infinite;
 }
 
+/* Traîneau du Père Noël : traverse l'écran puis attend hors champ */
+@keyframes sleigh-fly {
+  0% {
+    transform: translateX(-20vw);
+  }
+  28% {
+    transform: translateX(115vw);
+  }
+  100% {
+    transform: translateX(115vw);
+  }
+}
+
+@keyframes sleigh-bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+.festive-sleigh {
+  animation: sleigh-fly 70s linear infinite;
+}
+
+.festive-sleigh-bob {
+  animation: sleigh-bob 3s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .festive-flake,
   .festive-bulb {
     animation: none;
+  }
+  .festive-sleigh {
+    display: none;
   }
 }
 

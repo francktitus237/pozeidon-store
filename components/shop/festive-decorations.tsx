@@ -177,6 +177,19 @@ export function FestiveDecorations() {
         </div>
       )}
 
+      {/* Traîneau du Père Noël qui traverse le ciel périodiquement */}
+      <div
+        aria-hidden
+        className="festive-sleigh pointer-events-none fixed left-0 top-[18%] z-[70] text-3xl sm:text-4xl"
+      >
+        <span className="festive-sleigh-bob inline-flex items-end gap-0.5">
+          <span>🦌</span>
+          <span>🦌</span>
+          <span>🛷</span>
+          <span className="-ml-1">🎅</span>
+        </span>
+      </div>
+
       {/* Neige en surcouche non interactive */}
       <div
         aria-hidden
